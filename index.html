@@ -227,6 +227,8 @@ table.werte td.leer{background:#fafafa}
       <div class="feld"><label>Jedes wievielte Videobild nutzen?</label>
         <span class="stepper"><button id="nMinus" aria-label="weniger">−</button><output id="nWert">2</output><button id="nPlus" aria-label="mehr">+</button></span></div>
       <div class="info" id="dtInfo"></div>
+      <label class="schalter"><input type="checkbox" id="cStabil" checked>Verwackeln ausgleichen</label>
+      <p class="klein">Gleicht kleine Bewegungen der Kamera aus, z. B. beim Filmen aus der Hand. Der Hintergrund braucht dafür etwas Struktur.</p>
       <button class="knopf haupt breit" id="bEinlesen" disabled>Bilder einlesen</button>
 
       <details class="tipps"><summary>So gelingt die Aufnahme</summary><ul>
@@ -264,10 +266,15 @@ table.werte td.leer{background:#fafafa}
 
     <div class="pteil" data-s="4" hidden>
       <h2>Stroboskopbild</h2>
-      <div class="feld"><label for="sStrobe">Das Objekt ist</label><select id="sStrobe">
-        <option value="diff">anders als der Hintergrund</option><option value="hell">heller als der Hintergrund</option><option value="dunkel">dunkler als der Hintergrund</option></select></div>
-      <label class="schalter"><input type="checkbox" id="cNurObjekt" checked>nur rund um das verfolgte Objekt</label>
-      <div class="feld"><label for="rSchwelle">Schwelle</label><input type="range" id="rSchwelle" min="10" max="160" value="55"></div>
+      <div class="feld"><label for="sStrobe">Darstellung</label><select id="sStrobe">
+        <option value="aus">Objekt ausschneiden</option><option value="diff">Unterschied zum Hintergrund</option>
+        <option value="hell">helles Objekt</option><option value="dunkel">dunkles Objekt</option></select></div>
+      <div class="feld"><label for="sHinter">Hintergrund</label><select id="sHinter">
+        <option value="median">ohne Objekt (aus allen Bildern)</option><option value="erstes">erstes Bild</option><option value="letztes">letztes Bild</option></select></div>
+      <div class="feld" id="feldRadius"><label for="rRadius">Größe des Ausschnitts</label><input type="range" id="rRadius" min="4" max="60" value="15"></div>
+      <label class="schalter" id="feldNur"><input type="checkbox" id="cNurObjekt" checked>nur rund um das verfolgte Objekt</label>
+      <div class="feld" id="feldSchwelle"><label for="rSchwelle">Schwelle</label><input type="range" id="rSchwelle" min="10" max="160" value="55"></div>
+      <p class="klein" id="strobeTipp"></p>
       <div class="feld"><label>Jedes wievielte Bild zeigen?</label>
         <span class="stepper"><button id="kMinus" aria-label="weniger">−</button><output id="kWert">1</output><button id="kPlus" aria-label="mehr">+</button></span></div>
       <div class="info" id="strobeInfo"></div>
@@ -402,7 +409,7 @@ var S = {
   pts: [],               // je Bild {x, y, q, m} oder null
   cur: 0,
   modus: 'muster', r: 12, tol: 60, farbe: null,
-  strobe: { modus: 'diff', nur: true, schwelle: 55, k: 1 },
+  strobe: { modus: 'aus', hinter: 'median', radius: null, nur: true, schwelle: 55, k: 1 },
   groesse: 'x', glatt: 1, werkzeug: 'ablesen',
   fit: ['', '', ''], wahl: null, tangente: null
 };
@@ -642,6 +649,13 @@ async function einlesen() {
   }
   fortschrittZu();
   if (abbruch || neu.length < 3) { if (abbruch) toast('Einlesen abgebrochen.'); return; }
+  var wackel = 0;
+  if ($('cStabil').checked) {
+    fortschrittAuf('Verwackeln wird ausgeglichen', '');
+    wackel = await stabilisiere(neu);
+    fortschrittZu();
+    if (abbruch) { toast('Einlesen abgebrochen.'); return; }
+  }
   var gleicheGroesse = S.W === W && S.H === H;
   S.bilder = neu; S.W = W; S.H = H;
   S.pts = neu.map(function () { return null; });
@@ -649,6 +663,116 @@ async function einlesen() {
   if (!S.cal || !gleicheGroesse) kalStandard();
   sperreTabs();
   zeigeSchritt(2);
+  if (wackel < 0) toast('Verwackeln ausgleichen war nicht möglich, weil der Hintergrund kaum Struktur hat. Mit Stativ ist das kein Problem.', 5000);
+  else if (wackel >= 1) toast('Kamera-Wackeln ausgeglichen (bis zu ' + fest(wackel, 0) + ' Bildpunkte).', 4000);
+}
+
+/* ---------- Verwackeln ausgleichen ----------
+   Gut strukturierte Stellen des ersten Bildes werden in jedem Bild per Kreuzkorrelation wiedergefunden
+   (halbe Auflösung). Der Median der Verschiebungen ist das Wackeln der Kamera; das Objekt selbst
+   fällt als Ausreißer heraus. Danach wird jedes Bild zurückgeschoben (bilinear). */
+function helligkeitHalb(img) {
+  var W = img.width, H = img.height, D = img.data, w = W >> 1, h = H >> 1, L = new Float32Array(w * h);
+  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+    var s = 0;
+    for (var dy = 0; dy < 2; dy++) for (var dx = 0; dx < 2; dx++) {
+      var p = ((2 * y + dy) * W + 2 * x + dx) * 4;
+      s += D[p] * 0.3 + D[p + 1] * 0.59 + D[p + 2] * 0.11;
+    }
+    L[y * w + x] = s / 4;
+  }
+  return { w: w, h: h, L: L };
+}
+function nccHalb(A, ax, ay, B, bx, by, r) {
+  var sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0, n = 0;
+  for (var dy = -r; dy <= r; dy++) {
+    var ia = (ay + dy) * A.w + ax, ib = (by + dy) * B.w + bx;
+    for (var dx = -r; dx <= r; dx++) {
+      var a = A.L[ia + dx], b = B.L[ib + dx];
+      sa += a; sb += b; saa += a * a; sbb += b * b; sab += a * b; n++;
+    }
+  }
+  var va = saa - sa * sa / n, vb = sbb - sb * sb / n;
+  if (va <= 1e-6 || vb <= 1e-6) return -1;
+  return (sab - sa * sb / n) / Math.sqrt(va * vb);
+}
+function median(a) { var b = a.slice().sort(function (x, y) { return x - y; }); var m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
+async function stabilisiere(bilder) {
+  var ref = helligkeitHalb(bilder[0].img), w = ref.w, h = ref.h, r = 8, R = 10, rand = r + R + 14;
+  if (w < 2 * rand + 10 || h < 2 * rand + 10) return 0;
+  var kand = [];
+  for (var gy = 0; gy < 6; gy++) for (var gx = 0; gx < 8; gx++) {
+    var cx = Math.round(rand + gx * (w - 2 * rand) / 7), cy = Math.round(rand + gy * (h - 2 * rand) / 5);
+    var s = 0, ss = 0, n = 0, sx = 0, sy = 0;
+    for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
+      var v = ref.L[(cy + dy) * w + cx + dx]; s += v; ss += v * v; n++;
+      if (dx < r) sx += Math.abs(ref.L[(cy + dy) * w + cx + dx + 1] - v);
+      if (dy < r) sy += Math.abs(ref.L[(cy + dy + 1) * w + cx + dx] - v);
+    }
+    /* Struktur in beiden Richtungen nötig, sonst gleitet die Suche an Kanten entlang */
+    kand.push({ x: cx, y: cy, v: Math.min(sx, sy) / n, sd: Math.sqrt(Math.max(0, ss / n - (s / n) * (s / n))) });
+  }
+  var anker = kand.filter(function (k) { return k.sd > 6 && k.v > 1.2; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 12);
+  if (anker.length < 3) return -1;
+  var schiebe = [{ x: 0, y: 0 }], vor = { x: 0, y: 0 }, maxW = 0;
+  for (var i = 1; i < bilder.length; i++) {
+    if (abbruch) return 0;
+    var B = helligkeitHalb(bilder[i].img), xs = [], ys = [];
+    var mx = Math.round(vor.x), my = Math.round(vor.y);
+    anker.forEach(function (a) {
+      var best = -2, bx = 0, by = 0, u, q;
+      for (var ddy = my - R; ddy <= my + R; ddy++) for (var ddx = mx - R; ddx <= mx + R; ddx++) {
+        u = a.x + ddx; q = a.y + ddy;
+        if (u - r < 1 || q - r < 1 || u + r > w - 2 || q + r > h - 2) continue;
+        var c = nccHalb(ref, a.x, a.y, B, u, q, r);
+        if (c > best) { best = c; bx = ddx; by = ddy; }
+      }
+      if (best < 0.75) return;
+      var ox = 0, oy = 0, c1, c2, den;
+      if (a.x + bx - r > 1 && a.x + bx + r < w - 2) {
+        c1 = nccHalb(ref, a.x, a.y, B, a.x + bx - 1, a.y + by, r); c2 = nccHalb(ref, a.x, a.y, B, a.x + bx + 1, a.y + by, r);
+        den = c1 - 2 * best + c2; if (den < -1e-9) ox = klemm(0.5 * (c1 - c2) / den, -0.5, 0.5);
+      }
+      if (a.y + by - r > 1 && a.y + by + r < h - 2) {
+        c1 = nccHalb(ref, a.x, a.y, B, a.x + bx, a.y + by - 1, r); c2 = nccHalb(ref, a.x, a.y, B, a.x + bx, a.y + by + 1, r);
+        den = c1 - 2 * best + c2; if (den < -1e-9) oy = klemm(0.5 * (c1 - c2) / den, -0.5, 0.5);
+      }
+      xs.push(bx + ox); ys.push(by + oy);
+    });
+    if (xs.length >= 3) vor = { x: median(xs), y: median(ys) };
+    schiebe.push({ x: 2 * vor.x, y: 2 * vor.y });
+    maxW = Math.max(maxW, Math.hypot(2 * vor.x, 2 * vor.y));
+    fortschritt(0.5 * i / bilder.length, 'Bild ' + (i + 1) + ' von ' + bilder.length);
+    if (i % 3 === 0) await naechsterFrame();
+  }
+  if (maxW < 0.5) return maxW;
+  var refD = bilder[0].img.data;
+  for (i = 1; i < bilder.length; i++) {
+    if (abbruch) return 0;
+    var sxv = schiebe[i].x, syv = schiebe[i].y;
+    if (Math.abs(sxv) < 0.05 && Math.abs(syv) < 0.05) continue;
+    var img = bilder[i].img, W = img.width, H = img.height, D = img.data, neuB = new ImageData(W, H), O = neuB.data;
+    var fx = Math.floor(sxv), fy = Math.floor(syv), ax = sxv - fx, ay = syv - fy;
+    var w00 = (1 - ax) * (1 - ay), w10 = ax * (1 - ay), w01 = (1 - ax) * ay, w11 = ax * ay;
+    for (var y = 0; y < H; y++) {
+      var qy = y + fy;
+      for (var x = 0; x < W; x++) {
+        var p = (y * W + x) * 4, qx = x + fx;
+        if (qx < 0 || qy < 0 || qx + 1 >= W || qy + 1 >= H) {
+          O[p] = refD[p]; O[p + 1] = refD[p + 1]; O[p + 2] = refD[p + 2]; O[p + 3] = 255; continue;
+        }
+        var p00 = (qy * W + qx) * 4, p10 = p00 + 4, p01 = p00 + W * 4, p11 = p01 + 4;
+        O[p] = D[p00] * w00 + D[p10] * w10 + D[p01] * w01 + D[p11] * w11;
+        O[p + 1] = D[p00 + 1] * w00 + D[p10 + 1] * w10 + D[p01 + 1] * w01 + D[p11 + 1] * w11;
+        O[p + 2] = D[p00 + 2] * w00 + D[p10 + 2] * w10 + D[p01 + 2] * w01 + D[p11 + 2] * w11;
+        O[p + 3] = 255;
+      }
+    }
+    bilder[i].img = neuB;
+    fortschritt(0.5 + 0.5 * i / bilder.length, 'Bild ' + (i + 1) + ' von ' + bilder.length);
+    if (i % 4 === 0) await naechsterFrame();
+  }
+  return maxW;
 }
 
 /* ---------- Schritte und Navigation ---------- */
@@ -1240,60 +1364,94 @@ async function verfolgen() {
 /* ---------- Schritt 4: Stroboskopbild ---------- */
 var bgCache = null, strobeCache = null, strobeC = document.createElement('canvas');
 function hintergrund() {
-  if (bgCache) return bgCache;
-  var B = S.bilder, N = B.length, W = S.W, H = S.H, m = Math.min(N, 21), j;
-  var daten = [];
-  for (j = 0; j < m; j++) daten.push(B[Math.round(j * (N - 1) / Math.max(1, m - 1))].img.data);
-  var out = new Uint8ClampedArray(W * H * 4), L = new Float32Array(m), ord = new Int32Array(m), mitte = m >> 1;
-  for (var p = 0; p < W * H * 4; p += 4) {
-    for (j = 0; j < m; j++) {
-      var d = daten[j], l = d[p] * 0.3 + d[p + 1] * 0.59 + d[p + 2] * 0.11, k = j;
-      while (k > 0 && L[k - 1] > l) { L[k] = L[k - 1]; ord[k] = ord[k - 1]; k--; }
-      L[k] = l; ord[k] = j;
+  var art = S.strobe.hinter;
+  if (bgCache && bgCache.art === art) return bgCache.d;
+  var B = S.bilder, N = B.length, W = S.W, H = S.H, out;
+  if (art === 'erstes') out = B[0].img.data;
+  else if (art === 'letztes') out = B[N - 1].img.data;
+  else {
+    var m = Math.min(N, 21), j, daten = [];
+    for (j = 0; j < m; j++) daten.push(B[Math.round(j * (N - 1) / Math.max(1, m - 1))].img.data);
+    out = new Uint8ClampedArray(W * H * 4);
+    var L = new Float32Array(m), ord = new Int32Array(m), mitte = m >> 1;
+    for (var p = 0; p < W * H * 4; p += 4) {
+      for (j = 0; j < m; j++) {
+        var d = daten[j], l = d[p] * 0.3 + d[p + 1] * 0.59 + d[p + 2] * 0.11, k = j;
+        while (k > 0 && L[k - 1] > l) { L[k] = L[k - 1]; ord[k] = ord[k - 1]; k--; }
+        L[k] = l; ord[k] = j;
+      }
+      var med = daten[ord[mitte]];
+      out[p] = med[p]; out[p + 1] = med[p + 1]; out[p + 2] = med[p + 2]; out[p + 3] = 255;
     }
-    var med = daten[ord[mitte]];
-    out[p] = med[p]; out[p + 1] = med[p + 1]; out[p + 2] = med[p + 2]; out[p + 3] = 255;
   }
-  bgCache = out;
+  bgCache = { art: art, d: out };
   return out;
 }
-function nurObjekt() { return S.strobe.nur && anzahlPunkte() > 0; }
+function strobeModus() { return S.strobe.modus === 'aus' && anzahlPunkte() === 0 ? 'diff' : S.strobe.modus; }
+function nurObjekt() { return anzahlPunkte() > 0 && (strobeModus() === 'aus' || S.strobe.nur); }
+function radiusAus() { return S.strobe.radius || Math.max(5, Math.round(1.25 * S.r)); }
 function gezeigteBilder() {
   var a = [];
   for (var i = 0; i < S.bilder.length; i += S.strobe.k) if (!nurObjekt() || S.pts[i]) a.push(i);
   return a;
 }
+/* Handykameras regeln Helligkeit und Weißabgleich nach. Faktor je Farbkanal, mit dem Bild i
+   zum Hintergrund passt (die Umgebung des Objekts zählt nicht mit). */
+function gewinne(i, bg) {
+  var d = S.bilder[i].img.data, W = S.W, H = S.H, s = [0, 0, 0], t = [0, 0, 0], p = S.pts[i];
+  var r2 = Math.pow(3 * S.r + 6, 2);
+  for (var y = 3; y < H; y += 7) for (var x = 3; x < W; x += 7) {
+    if (p && (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y) < r2) continue;
+    var q = (y * W + x) * 4;
+    s[0] += bg[q]; s[1] += bg[q + 1]; s[2] += bg[q + 2];
+    t[0] += d[q]; t[1] += d[q + 1]; t[2] += d[q + 2];
+  }
+  return [0, 1, 2].map(function (c) { return t[c] > 0 ? klemm(s[c] / t[c], 0.6, 1.6) : 1; });
+}
 function strobeBild() {
-  var key = [S.strobe.modus, nurObjekt(), S.strobe.schwelle, S.strobe.k, S.r, S.W].join('|');
+  var modus = strobeModus(), nur = nurObjekt();
+  var key = [modus, nur, S.strobe.hinter, radiusAus(), S.strobe.schwelle, S.strobe.k, S.r, S.W].join('|');
   if (strobeCache === key) return strobeC;
   var W = S.W, H = S.H, B = S.bilder, liste = gezeigteBilder();
   strobeC.width = W; strobeC.height = H;
   var ctx = strobeC.getContext('2d'), out = ctx.createImageData(W, H), o = out.data;
-  var nur = nurObjekt(), rr = Math.max(8, Math.round(1.9 * S.r)), modus = S.strobe.modus;
-  var thr = S.strobe.schwelle, rampe = 0.5 * thr + 10;
-  var bg = modus === 'diff' || nur ? hintergrund() : null;
-  if (bg) o.set(bg); else o.set(B[liste[0]].img.data);
+  var bg = hintergrund();
+  o.set(bg);
+  var rr = modus === 'aus' ? radiusAus() : Math.max(8, Math.round(1.6 * S.r));
+  var rand = rr + 2, thr = S.strobe.schwelle, rampe = 0.5 * thr + 10;
   liste.forEach(function (i) {
-    var d = B[i].img.data, x0 = 0, x1 = W - 1, y0 = 0, y1 = H - 1, cx = 0, cy = 0;
+    var d = B[i].img.data, g = gewinne(i, bg), g0 = g[0], g1 = g[1], g2 = g[2];
+    var x0 = 0, x1 = W - 1, y0 = 0, y1 = H - 1, cx = 0, cy = 0;
     if (nur) {
       cx = S.pts[i].x; cy = S.pts[i].y;
-      x0 = Math.max(0, Math.floor(cx - rr)); x1 = Math.min(W - 1, Math.ceil(cx + rr));
-      y0 = Math.max(0, Math.floor(cy - rr)); y1 = Math.min(H - 1, Math.ceil(cy + rr));
+      x0 = Math.max(0, Math.floor(cx - rand)); x1 = Math.min(W - 1, Math.ceil(cx + rand));
+      y0 = Math.max(0, Math.floor(cy - rand)); y1 = Math.min(H - 1, Math.ceil(cy + rand));
     }
     for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
-      if (nur && (x - cx) * (x - cx) + (y - cy) * (y - cy) > rr * rr) continue;
-      var p = (y * W + x) * 4;
-      if (modus === 'diff') {
-        var df = Math.abs(d[p] - bg[p]) + Math.abs(d[p + 1] - bg[p + 1]) + Math.abs(d[p + 2] - bg[p + 2]);
-        var a = (df - thr) / rampe;
+      var a = 1, ab2 = 0;
+      if (nur) {
+        ab2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+        if (ab2 > rand * rand) continue;
+      }
+      var p = (y * W + x) * 4, v0 = d[p] * g0, v1 = d[p + 1] * g1, v2 = d[p + 2] * g2;
+      if (modus === 'aus') {
+        a = (rr - Math.sqrt(ab2)) / 1.5 + 0.5;
         if (a <= 0) continue;
         if (a > 1) a = 1;
-        o[p] += (d[p] - o[p]) * a; o[p + 1] += (d[p + 1] - o[p + 1]) * a; o[p + 2] += (d[p + 2] - o[p + 2]) * a;
-      } else if (modus === 'hell') {
-        if (d[p] > o[p]) o[p] = d[p]; if (d[p + 1] > o[p + 1]) o[p + 1] = d[p + 1]; if (d[p + 2] > o[p + 2]) o[p + 2] = d[p + 2];
+      } else if (modus === 'diff') {
+        if (nur && ab2 > rr * rr) continue;
+        a = (Math.abs(v0 - bg[p]) + Math.abs(v1 - bg[p + 1]) + Math.abs(v2 - bg[p + 2]) - thr) / rampe;
+        if (a <= 0) continue;
+        if (a > 1) a = 1;
       } else {
-        if (d[p] < o[p]) o[p] = d[p]; if (d[p + 1] < o[p + 1]) o[p + 1] = d[p + 1]; if (d[p + 2] < o[p + 2]) o[p + 2] = d[p + 2];
+        if (nur && ab2 > rr * rr) continue;
+        var hell = modus === 'hell';
+        if (hell ? v0 > o[p] : v0 < o[p]) o[p] = v0;
+        if (hell ? v1 > o[p + 1] : v1 < o[p + 1]) o[p + 1] = v1;
+        if (hell ? v2 > o[p + 2] : v2 < o[p + 2]) o[p + 2] = v2;
+        continue;
       }
+      o[p] += (v0 - o[p]) * a; o[p + 1] += (v1 - o[p + 1]) * a; o[p + 2] += (v2 - o[p + 2]) * a;
     }
   });
   ctx.putImageData(out, 0, 0);
@@ -1327,17 +1485,31 @@ function zeichneStrobeEinblendungen(ctx, T) {
   if ($('cZeit').checked) textBox(ctx, T.x + 10, T.y + 18, 'Zeitabstand: Δt = ' + fest(strobeDt() * 1000, 1) + ' ms', '#fff', 'links');
 }
 function strobeAnzeigen() {
+  var modus = strobeModus(), punkte = anzahlPunkte();
   $('kWert').textContent = S.strobe.k;
-  $('cNurObjekt').disabled = anzahlPunkte() === 0;
+  $('sStrobe').value = S.strobe.modus; $('sHinter').value = S.strobe.hinter;
+  $('rRadius').value = radiusAus();
+  $('feldRadius').hidden = modus !== 'aus';
+  $('feldNur').hidden = modus === 'aus' || punkte === 0;
+  $('feldSchwelle').hidden = modus !== 'diff';
+  var tipp = {
+    aus: 'Schneidet in jedem Bild einen Kreis um den Messpunkt aus. Stelle die Größe so ein, dass das Objekt ganz hineinpasst.',
+    diff: 'Übernimmt alle Bildpunkte, die sich deutlich vom Hintergrund unterscheiden. Erhöhe die Schwelle, wenn Rauschen sichtbar wird.',
+    hell: 'Gut für helle Objekte vor dunklem Hintergrund, z. B. eine Leuchtdiode.',
+    dunkel: 'Gut für dunkle Objekte vor hellem Hintergrund.'
+  }[modus];
+  if (S.strobe.modus === 'aus' && punkte === 0) tipp = 'Zum Ausschneiden zuerst das Objekt in Schritt 3 verfolgen. Bis dahin zeigt die App den Unterschied zum Hintergrund.';
+  $('strobeTipp').textContent = tipp;
   var n = gezeigteBilder().length;
-  $('strobeInfo').innerHTML = n + ' Bilder im Abstand <span class="f"><i>Δt</i> = ' + fest(strobeDt() * 1000, 1) + ' ms</span>' +
-    (anzahlPunkte() === 0 ? '<br>Ohne Messpunkte wird das ganze Bild verglichen.' : '');
-  if (strobeCache === null && !bgCache) {
+  $('strobeInfo').innerHTML = n + ' Bilder im Abstand <span class="f"><i>Δt</i> = ' + fest(strobeDt() * 1000, 1) + ' ms</span>';
+  if (S.schritt === 4 && !(bgCache && bgCache.art === S.strobe.hinter)) {
     fortschrittAuf('Stroboskopbild wird berechnet', ''); $('mAbbruch').hidden = true; fortschritt(0.5);
     setTimeout(function () { strobeBild(); fortschrittZu(); $('mAbbruch').hidden = false; zeichne(); }, 40);
   }
 }
-$('sStrobe').addEventListener('change', function () { S.strobe.modus = this.value; zeichne(); });
+$('sStrobe').addEventListener('change', function () { S.strobe.modus = this.value; strobeAnzeigen(); zeichne(); });
+$('sHinter').addEventListener('change', function () { S.strobe.hinter = this.value; strobeAnzeigen(); zeichne(); });
+$('rRadius').addEventListener('input', function () { S.strobe.radius = Number(this.value); zeichne(); });
 $('cNurObjekt').addEventListener('change', function () { S.strobe.nur = this.checked; strobeAnzeigen(); zeichne(); });
 $('rSchwelle').addEventListener('input', function () { S.strobe.schwelle = Number(this.value); zeichne(); });
 tap($('kMinus'), function () { if (S.strobe.k > 1) { S.strobe.k--; strobeAnzeigen(); zeichne(); } });
