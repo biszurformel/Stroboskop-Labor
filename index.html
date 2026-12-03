@@ -1,0 +1,1774 @@
+<meta charset="UTF-8">
+<title>Stroboskop-Labor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stroboskop">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f2933">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--rot:#c0272d;--dunkel:#1f2933;--grau:#eef0f3;--linie:#d5d9e0;--text:#1f2933;--leise:#5b6573;
+  --blau:#1f6feb;--gruen:#1a7f37;--orange:#e8730c;--gelb:#f2c200;--mathe:"Cambria Math","STIX Two Math","Times New Roman",serif}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--grau);color:var(--text);
+  -webkit-text-size-adjust:100%;font-size:15px;line-height:1.4}
+button,select,input{font:inherit;color:inherit}
+button,.knopf,select,label.schalter,.tab{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* Kopf */
+.kopf{background:var(--dunkel);color:#fff;display:flex;align-items:center;gap:14px;
+  padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));
+  padding-right:max(12px,env(safe-area-inset-right))}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;white-space:nowrap}
+.logo svg{width:30px;height:30px}
+.schritte{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.schritte::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;color:#c9d1db;padding:7px 11px;border-radius:999px;white-space:nowrap;font-size:14px}
+.tab b{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;
+  background:rgba(255,255,255,.14);font-size:12px;margin-right:5px}
+.tab.an{background:#fff;color:var(--dunkel)}
+.tab.an b{background:var(--rot);color:#fff}
+.tab.gesperrt{opacity:.38;pointer-events:none}
+
+/* Hauptbereich */
+main{flex:1;display:flex;min-height:0}
+.ansicht{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.ansicht[hidden]{display:none}
+#vBuehne{background:#14181d}
+.rahmen{flex:1;position:relative;min-height:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
+#lupe{position:absolute;width:150px;height:150px;border-radius:50%;border:3px solid #fff;
+  box-shadow:0 4px 18px rgba(0,0,0,.5);pointer-events:none;display:none;background:#000}
+.leer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#aab4c0;text-align:center;padding:24px;pointer-events:none}
+.leer svg{width:84px;height:84px;margin-bottom:12px;opacity:.75}
+.leer b{color:#fff;font-size:19px;display:block;margin-bottom:6px}
+.transport{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#1d232a;color:#dfe5ec;
+  padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.transport[hidden]{display:none}
+.transport button{border:0;background:#2c343e;color:#fff;width:42px;height:40px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.transport button svg{width:20px;height:20px;fill:#fff}
+.transport input[type=range]{flex:1;min-width:60px}
+.tinfo{font-variant-numeric:tabular-nums;font-size:12.5px;line-height:1.25;white-space:nowrap;min-width:96px;text-align:right}
+
+/* Seitenleiste */
+.panel{width:330px;flex:none;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  border-left:1px solid var(--linie);padding:4px 16px 24px;padding-right:max(16px,env(safe-area-inset-right))}
+.pteil[hidden]{display:none}
+.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--leise);margin:18px 0 8px;font-weight:700}
+.klein{font-size:13px;color:var(--leise);margin:6px 0}
+.info{background:#f4f6f8;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0;font-variant-numeric:tabular-nums}
+.info:empty{display:none}
+.info.warn{background:#fff4e0;color:#7a4a00}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--linie);
+  background:#fff;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14.5px;position:relative;
+  user-select:none;-webkit-user-select:none;text-align:center}
+.knopf svg{width:18px;height:18px;fill:currentColor;flex:none}
+.knopf.haupt{background:var(--rot);border-color:var(--rot);color:#fff}
+.knopf.dunkel{background:var(--dunkel);border-color:var(--dunkel);color:#fff}
+.knopf.breit{width:100%;margin-top:12px}
+.knopf[disabled]{opacity:.45;pointer-events:none}
+.knopf input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.reihe{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.reihe.eins{grid-template-columns:1fr}
+.feld{display:flex;align-items:center;gap:8px;margin:9px 0;flex-wrap:wrap}
+.feld label{flex:1 1 140px;font-size:14px}
+.feld input[type=number],.feld input[type=text]{width:84px;padding:7px 8px;border:1px solid var(--linie);border-radius:8px;
+  text-align:right;font-variant-numeric:tabular-nums}
+.feld input[type=range]{flex:1 1 140px}
+.feld select{flex:1 1 150px;padding:8px;border:1px solid var(--linie);border-radius:8px;background:#fff}
+.einheit{font-size:14px;color:var(--leise)}
+.segment{display:flex;background:#eef0f3;border-radius:10px;padding:3px;gap:3px;margin:6px 0}
+.segment button{flex:1;border:0;background:transparent;padding:8px 4px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--leise)}
+.segment button.an{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--linie);border-radius:9px;overflow:hidden}
+.stepper button{border:0;background:#f4f6f8;width:38px;height:36px;font-size:20px}
+.stepper output{min-width:38px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+label.schalter{display:flex;align-items:center;gap:9px;margin:8px 0;font-size:14px}
+label.schalter input{width:20px;height:20px;accent-color:var(--rot)}
+.farbprobe{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--linie);display:inline-block}
+details.tipps{margin-top:18px;background:#f4f6f8;border-radius:10px;padding:8px 12px;font-size:13.5px}
+details.tipps summary{font-weight:700;cursor:pointer}
+details.tipps li{margin:5px 0}
+.mono{font-variant-numeric:tabular-nums}
+
+/* Diagramme */
+#vDiagramme{background:var(--grau);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px;gap:10px}
+.diag{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;
+  flex:1 0 auto;min-height:250px}
+.flaeche{flex:1;position:relative;min-height:170px}
+.diagkopf{display:flex;align-items:center;gap:10px;padding:8px 12px 0}
+.diagkopf h3{margin:0;font-size:15px;flex:1}
+.diagkopf select{padding:5px 7px;border:1px solid var(--linie);border-radius:8px;background:#fff;font-size:13px}
+.flaeche canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
+.diagfuss{padding:0 12px 9px;font-size:14px;min-height:8px}
+.diagfuss:empty{padding:0}
+
+/* Tabelle */
+#vTabelle{background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
+table.werte{border-collapse:collapse;margin:12px;font-variant-numeric:tabular-nums;font-size:14px}
+table.werte th,table.werte td{border:1px solid var(--linie);padding:6px 10px;text-align:right}
+table.werte th{background:#f4f6f8;position:sticky;top:0;font-weight:600;vertical-align:middle}
+table.werte td.leer{background:#fafafa}
+
+/* Formelsatz */
+.f{font-family:var(--mathe);font-size:1.12em;white-space:nowrap}
+.f i{font-style:italic}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.82em;line-height:1.08;margin:0 1px}
+.fr>span{display:block;padding:0 2px}
+.fr>span+span{border-top:1px solid currentColor}
+
+/* Fortschritt und Meldungen */
+#modal{position:fixed;inset:0;background:rgba(15,20,25,.55);display:flex;align-items:center;justify-content:center;z-index:20}
+#modal[hidden]{display:none}
+.mkarte{background:#fff;border-radius:16px;padding:20px 22px;width:min(380px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.mkarte b{display:block;font-size:16px;margin-bottom:12px}
+.balken{height:10px;background:#eef0f3;border-radius:6px;overflow:hidden}
+.balken i{display:block;height:100%;width:0;background:var(--rot);transition:width .15s}
+.mkarte .klein{margin:8px 0 14px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--dunkel);color:#fff;
+  padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30;
+  max-width:min(520px,90vw);text-align:center}
+#toast.zeigen{opacity:1;transform:translateX(-50%) translateY(0)}
+#hilfsvideo{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+
+@media (max-width:860px){
+  main{flex-direction:column}
+  .panel{width:auto;border-left:0;border-top:1px solid var(--linie);max-height:44vh;flex:none}
+  .tinfo{min-width:0}
+  .logo span{display:none}
+}
+@media (max-width:480px){ .tab{padding:6px 8px;font-size:13px} .tab b{display:none} }
+</style>
+
+<div id="app">
+<header class="kopf">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#c0272d"/>
+      <circle cx="7" cy="23" r="2.4" fill="#fff" opacity=".35"/><circle cx="12" cy="14" r="2.4" fill="#fff" opacity=".5"/>
+      <circle cx="17" cy="10" r="2.4" fill="#fff" opacity=".7"/><circle cx="22" cy="12" r="2.4" fill="#fff" opacity=".85"/>
+      <circle cx="26" cy="20" r="2.6" fill="#fff"/></svg>
+    <span>Stroboskop-Labor</span>
+  </div>
+  <nav class="schritte" id="tabs">
+    <button class="tab an" data-s="1"><b>1</b>Aufnahme</button>
+    <button class="tab gesperrt" data-s="2"><b>2</b>Maßstab</button>
+    <button class="tab gesperrt" data-s="3"><b>3</b>Verfolgen</button>
+    <button class="tab gesperrt" data-s="4"><b>4</b>Stroboskop</button>
+    <button class="tab gesperrt" data-s="5"><b>5</b>Diagramme</button>
+    <button class="tab gesperrt" data-s="6"><b>6</b>Tabelle</button>
+  </nav>
+</header>
+
+<main>
+  <section class="ansicht" id="vBuehne">
+    <div class="rahmen" id="rahmen">
+      <canvas id="stage"></canvas>
+      <canvas id="lupe" width="300" height="300"></canvas>
+      <div class="leer" id="leer">
+        <svg viewBox="0 0 24 24" fill="#aab4c0"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>
+        <b>Noch kein Video</b>
+        Nimm rechts ein Video auf, wähle eines aus der Mediathek oder lade das Beispiel.
+      </div>
+    </div>
+    <div class="transport" id="transport" hidden>
+      <button id="tAnfang" aria-label="Zum Anfang"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="tZurueck" aria-label="Ein Bild zurück"><svg viewBox="0 0 24 24"><path d="M15 5v14L5 12z"/><path d="M17 5h2v14h-2z"/></svg></button>
+      <button id="tPlay" aria-label="Abspielen"><svg viewBox="0 0 24 24" id="tPlayIcon"><path d="M7 4v16l13-8z"/></svg></button>
+      <button id="tVor" aria-label="Ein Bild vor"><svg viewBox="0 0 24 24"><path d="M9 5v14l10-7z"/><path d="M5 5h2v14H5z"/></svg></button>
+      <input type="range" id="tRegler" min="0" max="1" value="0" step="1">
+      <span class="tinfo" id="tInfo"></span>
+    </div>
+  </section>
+
+  <section class="ansicht" id="vDiagramme" hidden>
+    <div class="diag"><div class="diagkopf"><h3 id="dTitel0"></h3>
+      <select id="dFit0"><option value="">kein Ausgleich</option><option value="konst">waagerechte Gerade</option><option value="urspr">Ursprungsgerade</option><option value="linear">Gerade</option><option value="quad">Parabel</option></select></div>
+      <div class="flaeche"><canvas id="dCv0"></canvas></div><div class="diagfuss" id="dFuss0"></div></div>
+    <div class="diag"><div class="diagkopf"><h3 id="dTitel1"></h3>
+      <select id="dFit1"><option value="">kein Ausgleich</option><option value="konst">waagerechte Gerade</option><option value="urspr">Ursprungsgerade</option><option value="linear">Gerade</option><option value="quad">Parabel</option></select></div>
+      <div class="flaeche"><canvas id="dCv1"></canvas></div><div class="diagfuss" id="dFuss1"></div></div>
+    <div class="diag"><div class="diagkopf"><h3 id="dTitel2"></h3>
+      <select id="dFit2"><option value="">kein Ausgleich</option><option value="konst">waagerechte Gerade</option><option value="urspr">Ursprungsgerade</option><option value="linear">Gerade</option><option value="quad">Parabel</option></select></div>
+      <div class="flaeche"><canvas id="dCv2"></canvas></div><div class="diagfuss" id="dFuss2"></div></div>
+  </section>
+
+  <section class="ansicht" id="vTabelle" hidden><div id="tabelle"></div></section>
+
+  <aside class="panel" id="panel">
+
+    <div class="pteil" data-s="1">
+      <h2>Video</h2>
+      <div class="reihe">
+        <label class="knopf haupt"><input type="file" accept="video/*" capture="environment" id="fAufnahme">
+          <svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>Aufnehmen</label>
+        <label class="knopf"><input type="file" accept="video/*" id="fWahl">
+          <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 5h18v14H3zM5 7v10h14V7zM6 16l3.5-5 2.5 3 2.5-3.5L18 16zM8 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>Auswählen</label>
+      </div>
+      <div class="reihe eins"><button class="knopf" id="bDemo">Beispiel laden: schiefer Wurf</button></div>
+      <div class="info" id="vidInfo"></div>
+
+      <h2>Bildrate</h2>
+      <div class="feld"><label for="iFps">Bildrate des Videos</label><input type="number" id="iFps" min="1" max="1000" step="1" value="30"><span class="einheit">Bilder pro s</span></div>
+      <div class="klein" id="fpsHinweis"></div>
+      <label class="schalter"><input type="checkbox" id="cZeitlupe">Zeitlupenvideo</label>
+      <div class="feld" id="zlFeld" hidden><label for="iFpsEcht">Echte Aufnahme-Bildrate</label><input type="number" id="iFpsEcht" min="1" max="2000" step="1" value="240"><span class="einheit">Bilder pro s</span></div>
+
+      <h2>Ausschnitt</h2>
+      <p class="klein">Spule mit dem Regler unter dem Video an den Anfang und das Ende der Bewegung.</p>
+      <div class="reihe"><button class="knopf" id="bStart">Start hier</button><button class="knopf" id="bEnde">Ende hier</button></div>
+      <div class="info" id="bereichInfo"></div>
+      <div class="feld"><label>Jedes wievielte Videobild nutzen?</label>
+        <span class="stepper"><button id="nMinus" aria-label="weniger">−</button><output id="nWert">2</output><button id="nPlus" aria-label="mehr">+</button></span></div>
+      <div class="info" id="dtInfo"></div>
+      <button class="knopf haupt breit" id="bEinlesen" disabled>Bilder einlesen</button>
+
+      <details class="tipps"><summary>So gelingt die Aufnahme</summary><ul>
+        <li>Gerät fest hinstellen (Stativ oder Bücherstapel). Die Kamera darf sich nicht bewegen.</li>
+        <li>Seitlich und senkrecht zur Bewegung filmen, damit die Bewegung in der Bildebene liegt.</li>
+        <li>Einen Gegenstand mit bekannter Länge in die Ebene der Bewegung legen, z. B. einen Meterstab.</li>
+        <li>Ruhiger, einfarbiger Hintergrund und ein farbiges Objekt machen die Verfolgung sicher.</li>
+        <li>Viel Licht verhindert verwischte Bilder. Für schnelle Bewegungen die Zeitlupe nutzen und hier die echte Bildrate eintragen.</li>
+      </ul></details>
+    </div>
+
+    <div class="pteil" data-s="2" hidden>
+      <h2>Maßstab</h2>
+      <p class="klein">Ziehe die Enden der roten Strecke an die Enden eines Gegenstands mit bekannter Länge.</p>
+      <div class="feld"><label for="iLaenge">Länge der roten Strecke</label><input type="text" inputmode="decimal" id="iLaenge" value="1,00"><span class="einheit">m</span></div>
+      <h2>Koordinatensystem</h2>
+      <p class="klein">Ziehe den Ursprung an den Startpunkt der Bewegung. Am Ende der x-Achse kannst du das System drehen, z. B. entlang einer schiefen Ebene.</p>
+      <div class="reihe"><button class="knopf" id="bWaagerecht">x-Achse waagerecht</button><button class="knopf" id="bAchsenStd">Zurücksetzen</button></div>
+      <div class="info" id="kalInfo"></div>
+      <button class="knopf haupt breit" id="bWeiter2">Weiter zum Verfolgen</button>
+    </div>
+
+    <div class="pteil" data-s="3" hidden>
+      <h2>Verfahren</h2>
+      <div class="segment" id="segModus"><button data-m="muster" class="an">Muster</button><button data-m="farbe">Farbe</button><button data-m="hand">Von Hand</button></div>
+      <p class="klein" id="modusText"></p>
+      <div class="feld"><label for="rGroesse">Größe des Objekts</label><input type="range" id="rGroesse" min="4" max="40" value="12"></div>
+      <div class="feld" id="tolFeld" hidden><label for="rTol">Farbtoleranz</label><input type="range" id="rTol" min="15" max="150" value="60"><span class="farbprobe" id="farbprobe"></span></div>
+      <button class="knopf haupt breit" id="bVerfolgen">Verfolgen ab diesem Bild</button>
+      <div class="reihe"><button class="knopf" id="bPunktWeg">Punkt löschen</button><button class="knopf" id="bAllesWeg">Alle löschen</button></div>
+      <div class="info" id="trackInfo"></div>
+      <p class="klein">Falsch erkannte Punkte korrigierst du, indem du zum Bild springst und auf das Objekt tippst. Beim Antippen erscheint eine Lupe.</p>
+      <button class="knopf dunkel breit" id="bWeiter3">Weiter zum Stroboskopbild</button>
+    </div>
+
+    <div class="pteil" data-s="4" hidden>
+      <h2>Stroboskopbild</h2>
+      <div class="feld"><label for="sStrobe">Das Objekt ist</label><select id="sStrobe">
+        <option value="diff">anders als der Hintergrund</option><option value="hell">heller als der Hintergrund</option><option value="dunkel">dunkler als der Hintergrund</option></select></div>
+      <label class="schalter"><input type="checkbox" id="cNurObjekt" checked>nur rund um das verfolgte Objekt</label>
+      <div class="feld"><label for="rSchwelle">Schwelle</label><input type="range" id="rSchwelle" min="10" max="160" value="55"></div>
+      <div class="feld"><label>Jedes wievielte Bild zeigen?</label>
+        <span class="stepper"><button id="kMinus" aria-label="weniger">−</button><output id="kWert">1</output><button id="kPlus" aria-label="mehr">+</button></span></div>
+      <div class="info" id="strobeInfo"></div>
+      <h2>Einblendungen</h2>
+      <label class="schalter"><input type="checkbox" id="cPunkte" checked>Messpunkte</label>
+      <label class="schalter"><input type="checkbox" id="cNummern">Nummern</label>
+      <label class="schalter"><input type="checkbox" id="cBahn">Bahnlinie</label>
+      <label class="schalter"><input type="checkbox" id="cAchsen">Koordinatensystem</label>
+      <label class="schalter"><input type="checkbox" id="cMassstab">Maßstab</label>
+      <label class="schalter"><input type="checkbox" id="cZeit" checked>Zeitabstand</label>
+      <button class="knopf haupt breit" id="bStrobeSichern">Bild sichern</button>
+    </div>
+
+    <div class="pteil" data-s="5" hidden>
+      <h2>Größe</h2>
+      <div class="segment" id="segGroesse"><button data-g="x" class="an">x-Richtung</button><button data-g="y">y-Richtung</button><button data-g="bahn">Bahn</button></div>
+      <p class="klein" id="groesseText"></p>
+      <h2>Glättung</h2>
+      <div class="segment" id="segGlatt"><button data-n="1" class="an">aus</button><button data-n="3">über 3</button><button data-n="5">über 5</button></div>
+      <p class="klein">Mittelt jeden Ort mit seinen Nachbarn. Das beruhigt vor allem das t-a-Diagramm.</p>
+      <h2>Werkzeug</h2>
+      <div class="segment" id="segWerkzeug"><button data-w="ablesen" class="an">Ablesen</button><button data-w="tangente">Tangente</button></div>
+      <p class="klein" id="werkzeugText">Tippe in ein Diagramm, um den nächsten Messpunkt abzulesen.</p>
+      <div class="info" id="ablesen"></div>
+    </div>
+
+    <div class="pteil" data-s="6" hidden>
+      <h2>Messwerte</h2>
+      <p class="klein">Die Tabelle nutzt die Glättung aus den Diagrammen. Geschwindigkeit und Beschleunigung entstehen aus den Nachbarpunkten, deshalb fehlen sie am Rand.</p>
+      <button class="knopf haupt breit" id="bCsv">Als Tabelle sichern (CSV)</button>
+      <button class="knopf breit" id="bKopieren">Kopieren für Excel</button>
+    </div>
+  </aside>
+</main>
+</div>
+
+<div id="modal" hidden><div class="mkarte"><b id="mTitel">Bitte warten</b><div class="balken"><i id="mBalken"></i></div>
+  <div class="klein" id="mText"></div><button class="knopf breit" id="mAbbruch">Abbrechen</button></div></div>
+<div id="toast"></div>
+<video id="hilfsvideo" muted playsinline webkit-playsinline preload="auto"></video>
+<canvas id="lupeQuelle" width="1" height="1" hidden></canvas>
+<script>
+'use strict';
+/* Stroboskop-Labor: Videoanalyse mit Stroboskopbild, Objektverfolgung und Diagrammen.
+   Läuft offline in Safari (iPad) und Chrome (Android). Keine Bibliotheken. */
+(function () {
+
+var $ = function (id) { return document.getElementById(id); };
+var MAXB = 120;          // höchstens so viele Stroboskop-Bilder (Speicher auf dem iPad)
+var LANG = 720;          // lange Seite der eingelesenen Bilder in Pixeln
+
+/* ---------- Hilfen ---------- */
+function tap(el, fn) {
+  var sx = 0, sy = 0, pid = null;
+  el.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    pid = e.pointerId; sx = e.clientX; sy = e.clientY;
+  });
+  el.addEventListener('pointerup', function (e) {
+    if (pid !== e.pointerId) return;
+    pid = null;
+    if (Math.abs(e.clientX - sx) < 14 && Math.abs(e.clientY - sy) < 14 && !el.disabled) fn(e);
+  });
+  el.addEventListener('pointercancel', function () { pid = null; });
+  el.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); }
+  });
+}
+function minus(s) { return s.replace(/-/g, '−'); }
+function fest(v, d) {
+  if (v === null || v === undefined || !isFinite(v)) return '';
+  if (Math.abs(v) < 0.5 * Math.pow(10, -d)) v = 0;
+  return minus(v.toFixed(d).replace('.', ','));
+}
+function sig(v, n) {
+  if (v === null || !isFinite(v)) return '';
+  if (v === 0) return '0';
+  var e = Math.floor(Math.log10(Math.abs(v)));
+  var d = Math.max(0, Math.min(6, n - 1 - e));
+  return fest(v, d);
+}
+function zahl(s) { return parseFloat(String(s).replace(',', '.').replace('−', '-')); }
+function klemm(v, a, b) { return v < a ? a : (v > b ? b : v); }
+var toastUhr = null;
+function toast(text, ms) {
+  var t = $('toast'); t.textContent = text; t.classList.add('zeigen');
+  clearTimeout(toastUhr);
+  toastUhr = setTimeout(function () { t.classList.remove('zeigen'); }, ms || 3200);
+}
+function warte(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function naechsterFrame() { return new Promise(function (r) { requestAnimationFrame(function () { r(); }); }); }
+
+/* Fortschrittsfenster */
+var abbruch = false;
+function fortschrittAuf(titel, text) {
+  abbruch = false;
+  $('mTitel').textContent = titel; $('mText').textContent = text || '';
+  $('mBalken').style.width = '0%'; $('modal').hidden = false;
+}
+function fortschritt(anteil, text) {
+  $('mBalken').style.width = Math.round(anteil * 100) + '%';
+  if (text) $('mText').textContent = text;
+}
+function fortschrittZu() { $('modal').hidden = true; }
+tap($('mAbbruch'), function () { abbruch = true; });
+
+/* Datei sichern: auf dem iPad über das Teilen-Menü, sonst als Download */
+function sichereDatei(blob, name) {
+  var datei = null;
+  try { datei = new File([blob], name, { type: blob.type }); } catch (e) { datei = null; }
+  function herunterladen() {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  if (datei && navigator.canShare && navigator.share && navigator.canShare({ files: [datei] })) {
+    navigator.share({ files: [datei], title: name }).catch(function (err) {
+      if (!err || err.name !== 'AbortError') herunterladen();
+    });
+  } else herunterladen();
+}
+
+/* ---------- Zustand ---------- */
+var S = {
+  schritt: 1,
+  fps: 30, fpsEcht: 30, zeitlupe: false,
+  kMax: 0, k: 0, kStart: 0, kEnde: 0, n: 2,
+  bilder: [],            // {k, t, img}
+  W: 0, H: 0,
+  cal: null,             // {p1, p2, len, o, ang}
+  pts: [],               // je Bild {x, y, q, m} oder null
+  cur: 0,
+  modus: 'muster', r: 12, tol: 60, farbe: null,
+  strobe: { modus: 'diff', nur: true, schwelle: 55, k: 1 },
+  groesse: 'x', glatt: 1, werkzeug: 'ablesen',
+  fit: ['', '', ''], wahl: null, tangente: null
+};
+var Q = null;            // aktuelle Quelle (Video oder Beispiel)
+var video = $('hilfsvideo');
+video.muted = true; video.defaultMuted = true; video.playsInline = true;
+
+/* ---------- Quelle: echtes Video ---------- */
+var seekNr = 0;
+function seekVideo(t) {
+  return new Promise(function (res) {
+    var nr = ++seekNr, fertig = false, gesucht = false, bild = false;
+    var rvfc = typeof video.requestVideoFrameCallback === 'function';
+    function ende() { if (fertig) return; fertig = true; video.removeEventListener('seeked', beiSeek); res(); }
+    function pruefe() { if (gesucht && (bild || !rvfc)) ende(); }
+    function beiSeek() { gesucht = true; pruefe(); setTimeout(ende, rvfc ? 90 : 30); }
+    if (rvfc) video.requestVideoFrameCallback(function () { if (nr === seekNr) { bild = true; pruefe(); } });
+    video.addEventListener('seeked', beiSeek);
+    var ziel = klemm(t, 0, Math.max(0, (video.duration || 0) - 0.0005));
+    if (Math.abs(video.currentTime - ziel) < 1e-6) ziel += 1e-5;
+    video.currentTime = ziel;
+    setTimeout(ende, 2500);
+  });
+}
+function erkenneFps() {
+  return new Promise(function (res) {
+    if (typeof video.requestVideoFrameCallback !== 'function') { res(null); return; }
+    var zeiten = [], fertig = false;
+    function ende() {
+      if (fertig) return; fertig = true;
+      try { video.pause(); } catch (e) {}
+      var d = [];
+      for (var i = 1; i < zeiten.length; i++) { var x = zeiten[i] - zeiten[i - 1]; if (x > 0.0005) d.push(x); }
+      if (d.length < 4) { res(null); return; }
+      d.sort(function (a, b) { return a - b; });
+      var f = 1 / d[Math.floor(d.length / 2)];
+      var normal = [24, 25, 30, 48, 50, 60, 90, 100, 120, 240];
+      for (var j = 0; j < normal.length; j++) if (Math.abs(f - normal[j]) / normal[j] < 0.05) f = normal[j];
+      res(Math.round(f * 100) / 100);
+    }
+    function cb(jetzt, md) {
+      zeiten.push(md.mediaTime);
+      if (zeiten.length < 24 && !fertig) video.requestVideoFrameCallback(cb); else ende();
+    }
+    video.requestVideoFrameCallback(cb);
+    video.playbackRate = 1;
+    var p = video.play();
+    if (p && p.catch) p.catch(function () { ende(); });
+    setTimeout(ende, 3000);
+  });
+}
+function ladeVideo(url, name) {
+  return new Promise(function (res, rej) {
+    var fertig = false;
+    function ok() {
+      if (fertig) return; fertig = true;
+      video.removeEventListener('loadeddata', ok); video.removeEventListener('error', fehler);
+      res();
+    }
+    function fehler() {
+      if (fertig) return; fertig = true;
+      rej(new Error('Das Video lässt sich in diesem Browser nicht öffnen.'));
+    }
+    video.addEventListener('loadeddata', ok);
+    video.addEventListener('error', fehler);
+    video.src = url; video.load();
+    setTimeout(function () { if (!fertig && video.readyState >= 1) ok(); }, 4000);
+    setTimeout(function () { if (!fertig) fehler(); }, 15000);
+  }).then(function () {
+    return erkenneFps();
+  }).then(function (fps) {
+    video.pause();
+    Q = {
+      typ: 'video', name: name, dauer: video.duration, vw: video.videoWidth, vh: video.videoHeight,
+      seek: seekVideo,
+      zeichne: function (ctx, x, y, w, h) { ctx.drawImage(video, x, y, w, h); },
+      roh: function (ctx, w, h) { ctx.drawImage(video, 0, 0, w, h); },
+      zeit: function () { return video.currentTime; },
+      play: function () { var p = video.play(); if (p && p.catch) p.catch(function () {}); },
+      pause: function () { video.pause(); },
+      laeuft: function () { return !video.paused && !video.ended; }
+    };
+    return fps;
+  });
+}
+
+/* ---------- Quelle: Beispielaufnahme (schiefer Wurf, 60 Bilder pro s) ---------- */
+var demo = { t: 0, lauf: false, start: 0 };
+function demoZeichne(ctx, w, h, t, rauschen) {
+  var f = w / 720;
+  ctx.save(); ctx.scale(f, f);
+  var g = ctx.createLinearGradient(0, 0, 0, 405);
+  g.addColorStop(0, '#dcd6c8'); g.addColorStop(1, '#c8c0ae');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 720, 405);
+  ctx.strokeStyle = 'rgba(110,100,85,0.22)'; ctx.lineWidth = 1;
+  for (var r = 0, yy = 17; yy < 385; yy += 24, r++) {
+    ctx.beginPath(); ctx.moveTo(0, yy + 0.5); ctx.lineTo(720, yy + 0.5); ctx.stroke();
+    for (var xx = (r % 2) * 30; xx < 720; xx += 60) {
+      ctx.beginPath(); ctx.moveTo(xx + 0.5, yy); ctx.lineTo(xx + 0.5, yy + 24); ctx.stroke();
+    }
+  }
+  ctx.fillStyle = '#2f4a3a'; ctx.fillRect(520, 34, 172, 104);
+  ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 5; ctx.strokeRect(520, 34, 172, 104);
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(540, 110); ctx.quadraticCurveTo(600, 40, 670, 110); ctx.stroke();
+  ctx.fillStyle = '#86694c'; ctx.fillRect(0, 385, 720, 20);
+  for (var k = 0; k < 10; k++) { ctx.fillStyle = k % 2 ? '#222' : '#f2c200'; ctx.fillRect(60 + k * 36, 376, 36, 9); }
+  var x = 0.3 + 1.6 * t, y = 0.4 + 3.2 * t - 4.905 * t * t;
+  var px = 60 + 360 * x, py = 385 - 360 * y;
+  var rg = ctx.createRadialGradient(px - 4, py - 5, 2, px, py, 14);
+  rg.addColorStop(0, '#ff8a7a'); rg.addColorStop(0.55, '#d8261c'); rg.addColorStop(1, '#8e130c');
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(px, py, 14, 0, 2 * Math.PI); ctx.fill();
+  ctx.restore();
+  if (rauschen) {
+    var id = ctx.getImageData(0, 0, w, h), d = id.data, s = (Math.round(t * 60) + 1) * 2654435761 % 4294967296;
+    for (var i = 0; i < d.length; i += 4) {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      var n = (s / 4294967296 - 0.5) * 12;
+      d[i] += n; d[i + 1] += n; d[i + 2] += n;
+    }
+    ctx.putImageData(id, 0, 0);
+  }
+}
+function quelleDemo() {
+  demo.t = 0; demo.lauf = false;
+  Q = {
+    typ: 'demo', name: 'Beispiel: schiefer Wurf', dauer: 46 / 60, vw: 1280, vh: 720,
+    seek: function (t) { demo.t = klemm(Math.floor(t * 60 + 1e-6) / 60, 0, 45 / 60); return Promise.resolve(); },
+    zeichne: function (ctx, x, y, w, h) { ctx.save(); ctx.translate(x, y); demoZeichne(ctx, w, h, demo.t, false); ctx.restore(); },
+    roh: function (ctx, w, h) { demoZeichne(ctx, w, h, demo.t, true); },
+    zeit: function () { return demo.t; },
+    play: function () { demo.lauf = true; demo.start = performance.now() - demo.t * 1000; },
+    pause: function () { demo.lauf = false; },
+    laeuft: function () { return demo.lauf; }
+  };
+}
+
+/* ---------- Schritt 1: Video laden, Bildrate, Ausschnitt ---------- */
+var aktuelleURL = null;
+function neueQuelle(fpsErkannt) {
+  S.bilder = []; S.pts = []; S.cal = null; S.cur = 0; S.farbe = null;
+  strobeCache = null; bgCache = null;
+  if (fpsErkannt) { S.fps = fpsErkannt; $('fpsHinweis').textContent = 'Erkannt: ' + fest(fpsErkannt, fpsErkannt % 1 ? 2 : 0) + ' Bilder pro s. Bei Bedarf ändern.'; }
+  else { $('fpsHinweis').textContent = 'Die Bildrate ließ sich nicht erkennen. Trage sie bitte ein (meist 30 oder 60).'; }
+  $('iFps').value = String(S.fps).replace('.', ',');
+  if (Q.typ === 'demo') { S.zeitlupe = false; $('cZeitlupe').checked = false; $('zlFeld').hidden = true; }
+  setzeFpsEcht();
+  S.kMax = Math.max(0, Math.round(Q.dauer * S.fps) - 1);
+  S.kStart = 0; S.kEnde = S.kMax; S.k = 0;
+  S.n = Math.max(1, Math.ceil((S.kMax + 1) / 30));
+  $('leer').style.display = 'none';
+  $('vidInfo').innerHTML = '<b>' + Q.name.replace(/</g, '') + '</b><br>' + Q.vw + ' × ' + Q.vh + ' Pixel, ' +
+    fest(Q.dauer, 2) + ' s, ' + (S.kMax + 1) + ' Bilder';
+  $('bEinlesen').disabled = false;
+  sperreTabs();
+  bereichAnzeigen();
+  zeigeSchritt(1);
+  geheZuK(0);
+}
+function setzeFpsEcht() {
+  S.fpsEcht = S.zeitlupe ? Math.max(1, zahl($('iFpsEcht').value) || S.fps) : S.fps;
+}
+function waehleDatei(e) {
+  var f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (aktuelleURL) URL.revokeObjectURL(aktuelleURL);
+  aktuelleURL = URL.createObjectURL(f);
+  fortschrittAuf('Video wird geöffnet', f.name); $('mAbbruch').hidden = true; fortschritt(0.3);
+  ladeVideo(aktuelleURL, f.name).then(function (fps) {
+    fortschrittZu(); $('mAbbruch').hidden = false; neueQuelle(fps);
+  }).catch(function (err) {
+    fortschrittZu(); $('mAbbruch').hidden = false; toast(err.message, 5000);
+  });
+}
+$('fAufnahme').addEventListener('change', waehleDatei);
+$('fWahl').addEventListener('change', waehleDatei);
+tap($('bDemo'), function () { quelleDemo(); S.fps = 60; neueQuelle(60); S.n = 3; bereichAnzeigen(); });
+
+$('iFps').addEventListener('change', function () {
+  var f = zahl(this.value);
+  if (!(f > 0)) { this.value = S.fps; return; }
+  S.fps = f; setzeFpsEcht();
+  S.kMax = Math.max(0, Math.round(Q ? Q.dauer * S.fps : 0) - 1);
+  S.kStart = Math.min(S.kStart, S.kMax); S.kEnde = S.kMax;
+  bereichAnzeigen(); geheZuK(Math.min(S.k, S.kMax));
+});
+$('cZeitlupe').addEventListener('change', function () {
+  S.zeitlupe = this.checked; $('zlFeld').hidden = !this.checked; setzeFpsEcht(); bereichAnzeigen();
+});
+$('iFpsEcht').addEventListener('change', function () { setzeFpsEcht(); bereichAnzeigen(); });
+tap($('bStart'), function () { S.kStart = S.k; if (S.kEnde <= S.kStart) S.kEnde = S.kMax; bereichAnzeigen(); });
+tap($('bEnde'), function () { S.kEnde = S.k; if (S.kStart >= S.kEnde) S.kStart = 0; bereichAnzeigen(); });
+tap($('nMinus'), function () { if (S.n > 1) { S.n--; bereichAnzeigen(); } });
+tap($('nPlus'), function () { if (S.n < 60) { S.n++; bereichAnzeigen(); } });
+
+function anzahlBilder() { return Math.floor((S.kEnde - S.kStart) / S.n) + 1; }
+function bereichAnzeigen() {
+  $('nWert').textContent = S.n;
+  if (!Q) return;
+  var tv = function (k) { return fest(k / S.fps, 3) + ' s'; };
+  $('bereichInfo').innerHTML = 'Start: Bild ' + S.kStart + ' (' + tv(S.kStart) + ')<br>Ende: Bild ' + S.kEnde + ' (' + tv(S.kEnde) + ')';
+  var dt = S.n / S.fpsEcht, nb = anzahlBilder();
+  var el = $('dtInfo');
+  el.innerHTML = 'Zeitabstand <span class="f"><i>Δt</i> = ' + fest(dt * 1000, dt < 0.01 ? 2 : 1) + ' ms</span><br>' + nb + ' Stroboskop-Bilder' +
+    (S.zeitlupe ? '<br>Zeitlupe: Faktor ' + sig(S.fpsEcht / S.fps, 3) : '');
+  el.classList.toggle('warn', nb > MAXB || nb < 3);
+  if (nb > MAXB) el.innerHTML += '<br>Das sind zu viele. Vergrößere den Abstand oder kürze den Ausschnitt (höchstens ' + MAXB + ').';
+  if (nb < 3) el.innerHTML += '<br>Es braucht mindestens 3 Bilder.';
+  $('bEinlesen').disabled = nb > MAXB || nb < 3;
+}
+
+/* Bilder einlesen */
+tap($('bEinlesen'), einlesen);
+async function einlesen() {
+  if (!Q) return;
+  Q.pause(); stopWiedergabe();
+  var ks = [];
+  for (var k = S.kStart; k <= S.kEnde; k += S.n) ks.push(k);
+  var lang = Math.max(Q.vw, Q.vh), f = Math.min(1, LANG / lang);
+  var W = Math.round(Q.vw * f), H = Math.round(Q.vh * f);
+  var c = document.createElement('canvas'); c.width = W; c.height = H;
+  var cx = c.getContext('2d', { willReadFrequently: true });
+  fortschrittAuf('Bilder werden eingelesen', '0 von ' + ks.length);
+  var neu = [];
+  for (var i = 0; i < ks.length; i++) {
+    if (abbruch) break;
+    await Q.seek((ks[i] + 0.3) / S.fps);
+    cx.clearRect(0, 0, W, H);
+    Q.roh(cx, W, H);
+    var img;
+    try { img = cx.getImageData(0, 0, W, H); }
+    catch (e) { fortschrittZu(); toast('Das Bild lässt sich nicht auslesen.', 5000); return; }
+    neu.push({ k: ks[i], t: (ks[i] - S.kStart) / S.fpsEcht, img: img });
+    fortschritt((i + 1) / ks.length, (i + 1) + ' von ' + ks.length);
+    if (i % 4 === 3) await naechsterFrame();
+  }
+  fortschrittZu();
+  if (abbruch || neu.length < 3) { if (abbruch) toast('Einlesen abgebrochen.'); return; }
+  var gleicheGroesse = S.W === W && S.H === H;
+  S.bilder = neu; S.W = W; S.H = H;
+  S.pts = neu.map(function () { return null; });
+  S.cur = 0; strobeCache = null; bgCache = null; fcNr = -1;
+  if (!S.cal || !gleicheGroesse) kalStandard();
+  sperreTabs();
+  zeigeSchritt(2);
+}
+
+/* ---------- Schritte und Navigation ---------- */
+function tabs() { return Array.prototype.slice.call(document.querySelectorAll('#tabs .tab')); }
+function anzahlPunkte() { var n = 0; for (var i = 0; i < S.pts.length; i++) if (S.pts[i]) n++; return n; }
+function erlaubt(s) {
+  if (s === 1) return true;
+  if (s <= 4) return S.bilder.length > 0;
+  return anzahlPunkte() >= 3;
+}
+function sperreTabs() {
+  tabs().forEach(function (t) { t.classList.toggle('gesperrt', !erlaubt(Number(t.getAttribute('data-s')))); });
+}
+tabs().forEach(function (t) {
+  tap(t, function () {
+    var s = Number(t.getAttribute('data-s'));
+    if (erlaubt(s)) zeigeSchritt(s);
+  });
+});
+function zeigeSchritt(s) {
+  if (!erlaubt(s)) return;
+  stopWiedergabe();
+  if (verfolgtLaeuft) stopp = true;
+  S.schritt = s;
+  tabs().forEach(function (t) { t.classList.toggle('an', Number(t.getAttribute('data-s')) === s); });
+  Array.prototype.forEach.call(document.querySelectorAll('.pteil'), function (p) {
+    p.hidden = Number(p.getAttribute('data-s')) !== s;
+  });
+  $('vBuehne').hidden = s > 4;
+  $('vDiagramme').hidden = s !== 5;
+  $('vTabelle').hidden = s !== 6;
+  $('transport').hidden = !(s === 2 || s === 3 || (s === 1 && Q));
+  $('panel').scrollTop = 0;
+  var reg = $('tRegler');
+  if (s === 1) { reg.max = S.kMax; reg.value = S.k; }
+  else if (s <= 3) { reg.max = Math.max(0, S.bilder.length - 1); reg.value = S.cur; }
+  if (s <= 4) { passeBuehne(); }
+  if (s === 2) kalInfo();
+  if (s === 3) { modusAnzeigen(); trackInfo(); }
+  if (s === 4) strobeAnzeigen();
+  tInfo();
+  if (s <= 4) zeichne();
+  if (s === 5) { requestAnimationFrame(diagrammeAnzeigen); }
+  if (s === 6) tabelleAnzeigen();
+}
+tap($('bWeiter2'), function () { zeigeSchritt(3); });
+tap($('bWeiter3'), function () {
+  if (anzahlPunkte() < 3) { toast('Verfolge zuerst das Objekt in mindestens 3 Bildern.'); }
+  zeigeSchritt(4);
+});
+
+/* ---------- Bühne ---------- */
+var stage = $('stage'), sctx = stage.getContext('2d');
+var G = { x: 0, y: 0, s: 1 }, dpr = 1;
+var fc = document.createElement('canvas'), fcx = fc.getContext('2d'), fcNr = -1;
+function passeBuehne() {
+  var r = $('rahmen');
+  dpr = window.devicePixelRatio || 1;
+  var w = Math.max(10, r.clientWidth), h = Math.max(10, r.clientHeight);
+  if (stage.width !== Math.round(w * dpr) || stage.height !== Math.round(h * dpr)) {
+    stage.width = Math.round(w * dpr); stage.height = Math.round(h * dpr);
+  }
+}
+function geo(fw, fh) {
+  var cw = stage.width / dpr, ch = stage.height / dpr, rand = 10;
+  var s = Math.min((cw - 2 * rand) / fw, (ch - 2 * rand) / fh);
+  G.s = s; G.x = (cw - fw * s) / 2; G.y = (ch - fh * s) / 2;
+}
+function bildInFc(i) {
+  if (fcNr === i && fc.width === S.W && fc.height === S.H) return;
+  fc.width = S.W; fc.height = S.H;
+  fcx.putImageData(S.bilder[i].img, 0, 0); fcNr = i;
+}
+function zeichne() {
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sctx.fillStyle = '#14181d'; sctx.fillRect(0, 0, stage.width / dpr, stage.height / dpr);
+  var s = S.schritt;
+  if (s === 1) {
+    if (!Q) return;
+    geo(Q.vw, Q.vh);
+    Q.zeichne(sctx, G.x, G.y, Q.vw * G.s, Q.vh * G.s);
+    var marke = S.k === S.kStart ? 'Start' : (S.k === S.kEnde ? 'Ende' : '');
+    if (marke) plakette(sctx, G.x + 10, G.y + 10, marke, '#c0272d');
+    return;
+  }
+  if (!S.bilder.length) return;
+  geo(S.W, S.H);
+  var T = { x: G.x, y: G.y, s: G.s };
+  if (s === 2 || s === 3) {
+    bildInFc(S.cur);
+    sctx.imageSmoothingEnabled = true;
+    sctx.drawImage(fc, G.x, G.y, S.W * G.s, S.H * G.s);
+    if (s === 2) { zeichneAchsen(sctx, T, true); zeichneMassstab(sctx, T, true); }
+    else zeichneSpur(sctx, T, { aktuell: S.cur, linie: true, punkte: true });
+  } else if (s === 4) {
+    var sc = strobeBild();
+    if (sc) sctx.drawImage(sc, G.x, G.y, S.W * G.s, S.H * G.s);
+    zeichneStrobeEinblendungen(sctx, T);
+  }
+}
+function plakette(ctx, x, y, text, farbe) {
+  ctx.font = '600 13px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  var w = ctx.measureText(text).width + 16;
+  ctx.fillStyle = farbe; rundRechteck(ctx, x, y, w, 24, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(text, x + 8, y + 12.5);
+}
+function rundRechteck(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function pfeil(ctx, x1, y1, x2, y2, gr) {
+  var a = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * gr * 0.6, y2 - Math.sin(a) * gr * 0.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - gr * Math.cos(a - 0.4), y2 - gr * Math.sin(a - 0.4));
+  ctx.lineTo(x2 - gr * Math.cos(a + 0.4), y2 - gr * Math.sin(a + 0.4));
+  ctx.closePath(); ctx.fill();
+}
+function griff(ctx, x, y) {
+  ctx.beginPath(); ctx.arc(x, y, 11, 0, 2 * Math.PI);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 2 * Math.PI); ctx.fillStyle = '#fff'; ctx.fill();
+}
+function textBox(ctx, x, y, text, farbe, ausrichtung) {
+  ctx.font = '600 13px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  var w = ctx.measureText(text).width + 12, h = 21;
+  var lx = ausrichtung === 'links' ? x : x - w / 2;
+  ctx.fillStyle = 'rgba(20,24,29,0.78)'; rundRechteck(ctx, lx, y - h / 2, w, h, 6); ctx.fill();
+  ctx.fillStyle = farbe || '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, lx + 6, y + 0.5);
+}
+
+/* ---------- Schritt 2: Maßstab und Achsen ---------- */
+function kalStandard() {
+  var W = S.W, H = S.H;
+  S.cal = { p1: { x: 0.15 * W, y: 0.85 * H }, p2: { x: 0.55 * W, y: 0.85 * H }, len: 1, o: { x: 0.1 * W, y: 0.7 * H }, ang: 0 };
+  $('iLaenge').value = '1,00';
+}
+function mpp() {
+  var c = S.cal, d = Math.hypot(c.p2.x - c.p1.x, c.p2.y - c.p1.y);
+  return d > 1 ? c.len / d : 0;
+}
+function zuWelt(p) {
+  var c = S.cal, m = mpp(), ca = Math.cos(c.ang), sa = Math.sin(c.ang);
+  var dx = p.x - c.o.x, dy = p.y - c.o.y;
+  return { x: (dx * ca + dy * sa) * m, y: (dx * sa - dy * ca) * m };
+}
+function achsLaenge() { return 0.3 * Math.min(S.W, S.H); }
+function spitze() {
+  var c = S.cal, L = achsLaenge();
+  return { x: c.o.x + L * Math.cos(c.ang), y: c.o.y + L * Math.sin(c.ang) };
+}
+function zeichneMassstab(ctx, T, griffe) {
+  var c = S.cal;
+  var x1 = T.x + c.p1.x * T.s, y1 = T.y + c.p1.y * T.s, x2 = T.x + c.p2.x * T.s, y2 = T.y + c.p2.y * T.s;
+  var a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a) * 9, ny = Math.cos(a) * 9;
+  ctx.lineCap = 'round';
+  [['rgba(0,0,0,0.55)', 6], ['#ff3b30', 3]].forEach(function (st) {
+    ctx.strokeStyle = st[0]; ctx.lineWidth = st[1];
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.moveTo(x1 - nx, y1 - ny); ctx.lineTo(x1 + nx, y1 + ny);
+    ctx.moveTo(x2 - nx, y2 - ny); ctx.lineTo(x2 + nx, y2 + ny); ctx.stroke();
+  });
+  if (griffe) { griff(ctx, x1, y1); griff(ctx, x2, y2); }
+  var mx = (x1 + x2) / 2 - nx * 2.6, my = (y1 + y2) / 2 - ny * 2.6;
+  textBox(ctx, mx, my, fest(c.len, 2) + ' m', '#ffb3ad');
+}
+function zeichneAchsen(ctx, T, griffe) {
+  var c = S.cal, L = achsLaenge() * T.s, ca = Math.cos(c.ang), sa = Math.sin(c.ang);
+  var ox = T.x + c.o.x * T.s, oy = T.y + c.o.y * T.s;
+  var xs = ox + L * ca, ys = oy + L * sa, yx = ox + 0.75 * L * sa, yy = oy - 0.75 * L * ca;
+  [['rgba(0,0,0,0.6)', 5, 15], ['#ffb020', 2.4, 12]].forEach(function (st) {
+    ctx.strokeStyle = st[0]; ctx.fillStyle = st[0]; ctx.lineWidth = st[1];
+    pfeil(ctx, ox, oy, xs, ys, st[2]); pfeil(ctx, ox, oy, yx, yy, st[2]);
+  });
+  ctx.font = 'italic 600 17px ' + MATHE;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.fillStyle = '#ffb020';
+  var lx = xs + 14 * sa + 6 * ca, ly = ys - 14 * ca + 6 * sa;
+  ctx.strokeText('x', lx, ly); ctx.fillText('x', lx, ly);
+  var ly2x = yx - 14 * ca, ly2y = yy - 14 * sa;
+  ctx.strokeText('y', ly2x, ly2y); ctx.fillText('y', ly2x, ly2y);
+  if (griffe) { griff(ctx, ox, oy); griff(ctx, xs, ys); }
+}
+var MATHE = '"Cambria Math","STIX Two Math","Times New Roman",serif';
+function kalInfo() {
+  if (!S.cal) return;
+  var m = mpp();
+  $('kalInfo').innerHTML = m > 0 ? 'Maßstab: 1 m entspricht ' + fest(1 / m, 0) + ' Bildpunkten.<br>Drehung der x-Achse: ' +
+    fest(-S.cal.ang * 180 / Math.PI, 1) + '°' : 'Die rote Strecke ist zu kurz.';
+}
+$('iLaenge').addEventListener('change', function () {
+  var v = zahl(this.value);
+  if (!(v > 0)) { this.value = fest(S.cal.len, 2); return; }
+  S.cal.len = v; this.value = fest(v, v < 0.1 ? 3 : 2); kalInfo(); zeichne();
+});
+tap($('bWaagerecht'), function () { S.cal.ang = 0; kalInfo(); zeichne(); });
+tap($('bAchsenStd'), function () { var len = S.cal.len; kalStandard(); S.cal.len = len; $('iLaenge').value = fest(len, 2); kalInfo(); zeichne(); });
+
+/* ---------- Zeiger, Griffe und Lupe ---------- */
+var zug = null, letzterGriff = '';
+function zuBild(e) {
+  var r = stage.getBoundingClientRect();
+  var cx = e.clientX - r.left, cy = e.clientY - r.top;
+  return { x: (cx - G.x) / G.s, y: (cy - G.y) / G.s, cx: cx, cy: cy };
+}
+stage.addEventListener('pointerdown', function (e) {
+  if ((S.schritt !== 2 && S.schritt !== 3) || !S.bilder.length || verfolgtLaeuft) return;
+  var p = zuBild(e);
+  if (S.schritt === 2) {
+    var sp = spitze(), kand = [['p1', S.cal.p1], ['p2', S.cal.p2], ['o', S.cal.o], ['spitze', sp]];
+    var treffer = [];
+    kand.forEach(function (k) { var d = Math.hypot(k[1].x - p.x, k[1].y - p.y); if (d < 30 / G.s) treffer.push([d, k]); });
+    if (!treffer.length) return;
+    treffer.sort(function (a, b) { return a[0] - b[0]; });
+    var best = treffer[0][1];
+    /* Liegen Griffe übereinander, kommt beim nächsten Antippen der andere dran */
+    if (treffer.length > 1 && best[0] === letzterGriff && treffer[1][0] - treffer[0][0] < 8 / G.s) best = treffer[1][1];
+    letzterGriff = best[0];
+    zug = { art: best[0], dx: best[1].x - p.x, dy: best[1].y - p.y };
+  } else {
+    stopWiedergabe();
+    zug = { art: 'punkt', dx: 0, dy: 0 };
+  }
+  try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault();
+  bewege(p);
+});
+stage.addEventListener('pointermove', function (e) { if (zug) { e.preventDefault(); bewege(zuBild(e)); } });
+stage.addEventListener('pointerup', function (e) {
+  if (!zug) return;
+  var art = zug.art, ziel = zug.ziel;
+  zug = null; $('lupe').style.display = 'none';
+  if (art === 'punkt' && ziel) setzePunkt(ziel.x, ziel.y);
+  if (S.schritt === 2) kalInfo();
+  zeichne();
+});
+stage.addEventListener('pointercancel', function () { zug = null; $('lupe').style.display = 'none'; zeichne(); });
+function bewege(p) {
+  var x = klemm(p.x + zug.dx, 0, S.W - 0.01), y = klemm(p.y + zug.dy, 0, S.H - 0.01);
+  zug.ziel = { x: x, y: y };
+  if (zug.art === 'p1' || zug.art === 'p2' || zug.art === 'o') S.cal[zug.art] = { x: x, y: y };
+  else if (zug.art === 'spitze') S.cal.ang = Math.atan2(y - S.cal.o.y, x - S.cal.o.x);
+  if (S.schritt === 2) kalInfo();
+  zeichne();
+  if (zug.art !== 'spitze') lupe(x, y, G.x + x * G.s, G.y + y * G.s);
+}
+function lupe(x, y, cx, cy) {
+  var l = $('lupe'), lc = l.getContext('2d'), z = Math.max(3, G.s * 2.6);
+  var R = 150 / z;
+  bildInFc(S.cur);
+  lc.setTransform(1, 0, 0, 1, 0, 0);
+  lc.fillStyle = '#000'; lc.fillRect(0, 0, 300, 300);
+  var sx = x - R / 2, sy = y - R / 2;
+  var ax = Math.max(0, sx), ay = Math.max(0, sy), bx = Math.min(S.W, sx + R), by = Math.min(S.H, sy + R);
+  if (bx > ax && by > ay) {
+    lc.imageSmoothingEnabled = false;
+    lc.drawImage(fc, ax, ay, bx - ax, by - ay, (ax - sx) / R * 300, (ay - sy) / R * 300, (bx - ax) / R * 300, (by - ay) / R * 300);
+  }
+  lc.strokeStyle = 'rgba(0,0,0,0.6)'; lc.lineWidth = 4;
+  lc.beginPath(); lc.moveTo(150, 100); lc.lineTo(150, 200); lc.moveTo(100, 150); lc.lineTo(200, 150); lc.stroke();
+  lc.strokeStyle = S.schritt === 2 ? '#fff' : '#00e5ff'; lc.lineWidth = 2;
+  lc.beginPath(); lc.moveTo(150, 100); lc.lineTo(150, 200); lc.moveTo(100, 150); lc.lineTo(200, 150); lc.stroke();
+  if (S.schritt === 3) { lc.beginPath(); lc.arc(150, 150, S.r * z * 2, 0, 2 * Math.PI); lc.stroke(); }
+  var rah = $('rahmen');
+  var left = klemm(cx - 75, 4, rah.clientWidth - 154), top = cy - 75 - 105;
+  if (top < 4) top = cy + 60;
+  l.style.left = left + 'px'; l.style.top = top + 'px'; l.style.display = 'block';
+}
+
+/* ---------- Abspielen und Regler ---------- */
+var wiedergabe = null;
+function playIcon(an) {
+  $('tPlayIcon').innerHTML = an ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+}
+function stopWiedergabe() {
+  if (wiedergabe) { clearInterval(wiedergabe); wiedergabe = null; }
+  if (Q && Q.laeuft()) Q.pause();
+  playIcon(false);
+}
+function tInfo() {
+  var el = $('tInfo');
+  if (S.schritt === 1) { el.innerHTML = Q ? 'Videobild ' + S.k + '<br>' + fest(S.k / S.fps, 3) + ' s' : ''; }
+  else if (S.bilder.length) {
+    el.innerHTML = 'Bild ' + (S.cur + 1) + ' von ' + S.bilder.length + '<br><i>t</i> = ' + fest(S.bilder[S.cur].t, 3) + ' s';
+  }
+}
+var suchtGerade = false, offenK = null;
+async function geheZuK(k) {
+  S.k = klemm(Math.round(k), 0, S.kMax);
+  $('tRegler').value = S.k; tInfo();
+  if (!Q) return;
+  if (suchtGerade) { offenK = S.k; return; }
+  suchtGerade = true;
+  await Q.seek((S.k + 0.3) / S.fps);
+  suchtGerade = false;
+  zeichne();
+  if (offenK !== null) { var kk = offenK; offenK = null; geheZuK(kk); }
+}
+function geheZuBild(i) {
+  S.cur = klemm(i, 0, S.bilder.length - 1);
+  $('tRegler').value = S.cur; tInfo(); zeichne();
+  if (S.schritt === 3) trackInfo();
+}
+$('tRegler').addEventListener('input', function () {
+  stopWiedergabe();
+  if (S.schritt === 1) geheZuK(Number(this.value)); else geheZuBild(Number(this.value));
+});
+function schritt(d) {
+  stopWiedergabe();
+  if (S.schritt === 1) geheZuK(S.k + d); else geheZuBild(S.cur + d);
+}
+tap($('tZurueck'), function () { schritt(-1); });
+tap($('tVor'), function () { schritt(1); });
+tap($('tAnfang'), function () { stopWiedergabe(); if (S.schritt === 1) geheZuK(0); else geheZuBild(0); });
+tap($('tPlay'), function () {
+  if (wiedergabe || (Q && Q.laeuft())) { stopWiedergabe(); return; }
+  if (S.schritt === 1) {
+    if (!Q) return;
+    if (S.k >= S.kMax) { Q.seek(0).then(function () { S.k = 0; Q.play(); playIcon(true); requestAnimationFrame(spielLoop); }); return; }
+    Q.play(); playIcon(true); requestAnimationFrame(spielLoop);
+  } else {
+    if (S.cur >= S.bilder.length - 1) geheZuBild(0);
+    playIcon(true);
+    wiedergabe = setInterval(function () {
+      if (S.cur >= S.bilder.length - 1) { stopWiedergabe(); return; }
+      geheZuBild(S.cur + 1);
+    }, 140);
+  }
+});
+function spielLoop() {
+  if (!Q || !Q.laeuft() || S.schritt !== 1) { playIcon(false); return; }
+  if (Q.typ === 'demo') {
+    var t = (performance.now() - demo.start) / 1000 * 0.25;
+    if (t >= Q.dauer - 1 / 60) { demo.t = 45 / 60; Q.pause(); }
+    else demo.t = Math.floor(t * 60) / 60;
+  }
+  S.k = klemm(Math.floor(Q.zeit() * S.fps + 1e-3), 0, S.kMax);
+  $('tRegler').value = S.k; tInfo(); zeichne();
+  requestAnimationFrame(spielLoop);
+}
+
+/* ---------- Schritt 3: Objektverfolgung ---------- */
+var verfolgtLaeuft = false, stopp = false;
+var modusTexte = {
+  muster: 'Tippe auf das Objekt. Die App merkt sich sein Aussehen und sucht es in den folgenden Bildern.',
+  farbe: 'Tippe auf das Objekt. Die App merkt sich seine Farbe und sucht in den folgenden Bildern nach dieser Farbe. Gut für farbige Bälle oder Klebepunkte.',
+  hand: 'Tippe in jedem Bild auf das Objekt. Danach springt die App selbst zum nächsten Bild.'
+};
+function modusAnzeigen() {
+  Array.prototype.forEach.call(document.querySelectorAll('#segModus button'), function (b) {
+    b.classList.toggle('an', b.getAttribute('data-m') === S.modus);
+  });
+  $('modusText').textContent = modusTexte[S.modus];
+  $('tolFeld').hidden = S.modus !== 'farbe';
+  $('bVerfolgen').hidden = S.modus === 'hand';
+  $('farbprobe').style.background = S.farbe ? 'rgb(' + S.farbe.map(Math.round).join(',') + ')' : '#ddd';
+}
+Array.prototype.forEach.call(document.querySelectorAll('#segModus button'), function (b) {
+  tap(b, function () { S.modus = b.getAttribute('data-m'); modusAnzeigen(); });
+});
+$('rGroesse').addEventListener('input', function () { S.r = Number(this.value); zeichne(); });
+$('rTol').addEventListener('input', function () { S.tol = Number(this.value); });
+
+function setzePunkt(x, y) {
+  var i = S.cur;
+  S.pts[i] = { x: x, y: y, q: 1, m: true };
+  strobeCache = null;
+  if (S.modus === 'farbe') { S.farbe = mittelFarbe(S.bilder[i].img, x, y, S.r); modusAnzeigen(); }
+  if (S.modus === 'hand') { if (i < S.bilder.length - 1) S.cur = i + 1; }
+  else if (anzahlPunkte() === 1) toast('Jetzt „Verfolgen ab diesem Bild“ antippen.');
+  $('tRegler').value = S.cur; tInfo(); trackInfo(); sperreTabs(); zeichne();
+}
+tap($('bPunktWeg'), function () { S.pts[S.cur] = null; strobeCache = null; trackInfo(); sperreTabs(); zeichne(); });
+tap($('bAllesWeg'), function () {
+  if (!anzahlPunkte()) return;
+  if (!confirm('Alle Messpunkte löschen?')) return;
+  S.pts = S.bilder.map(function () { return null; }); strobeCache = null; trackInfo(); sperreTabs(); zeichne();
+});
+function trackInfo() {
+  var n = 0, u = 0, h = 0;
+  S.pts.forEach(function (p) { if (p) { n++; if (p.m) h++; else if (p.q < guteGrenze()) u++; } });
+  var t = n + ' von ' + S.bilder.length + ' Bildern haben einen Messpunkt.';
+  if (h) t += '<br>' + h + ' davon von Hand gesetzt.';
+  if (u) t += '<br><b>' + u + ' unsicher</b> (gelb markiert). Bitte prüfen.';
+  $('trackInfo').innerHTML = t;
+}
+function guteGrenze() { return S.modus === 'farbe' ? 0.45 : 0.7; }
+
+function zeichneSpur(ctx, T, o) {
+  var P = S.pts, i;
+  if (o.linie) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.5; ctx.beginPath();
+    var auf = false;
+    for (i = 0; i < P.length; i++) {
+      if (!P[i]) { auf = false; continue; }
+      var X = T.x + P[i].x * T.s, Y = T.y + P[i].y * T.s;
+      if (auf) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+      auf = true;
+    }
+    ctx.stroke();
+  }
+  if (o.punkte) {
+    for (i = 0; i < P.length; i++) {
+      if (!P[i] || i === o.aktuell) continue;
+      ctx.beginPath(); ctx.arc(T.x + P[i].x * T.s, T.y + P[i].y * T.s, 4, 0, 2 * Math.PI);
+      ctx.fillStyle = P[i].m ? '#00c8ff' : (P[i].q < guteGrenze() ? '#ffd400' : '#ff3b30');
+      ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.stroke();
+    }
+  }
+  if (o.aktuell !== undefined && o.aktuell !== null) {
+    var p = P[o.aktuell];
+    if (p) {
+      var cx = T.x + p.x * T.s, cy = T.y + p.y * T.s, rr = Math.max(8, S.r * T.s);
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 2 * Math.PI); ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = p.m ? '#00c8ff' : (p.q < guteGrenze() ? '#ffd400' : '#00e5ff');
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 2 * Math.PI);
+      ctx.moveTo(cx - rr - 6, cy); ctx.lineTo(cx - rr + 5, cy); ctx.moveTo(cx + rr - 5, cy); ctx.lineTo(cx + rr + 6, cy);
+      ctx.moveTo(cx, cy - rr - 6); ctx.lineTo(cx, cy - rr + 5); ctx.moveTo(cx, cy + rr - 5); ctx.lineTo(cx, cy + rr + 6);
+      ctx.stroke();
+    } else if (S.schritt === 3) {
+      textBox(ctx, T.x + 12, T.y + 18, 'Kein Messpunkt in diesem Bild', '#fff', 'links');
+    }
+  }
+}
+
+/* Muster: normierte Kreuzkorrelation mit kreisförmiger Vorlage */
+function vorlage(img, cx, cy, r) {
+  var st = r <= 10 ? 1 : (r <= 20 ? 2 : 3), dx = [], dy = [];
+  for (var y = -r; y <= r; y += st) for (var x = -r; x <= r; x += st) if (x * x + y * y <= r * r * 1.05) { dx.push(x); dy.push(y); }
+  var m = dx.length, val = new Float32Array(3 * m), D = img.data, W = img.width, H = img.height;
+  var u = Math.round(cx), v = Math.round(cy), sum = 0;
+  for (var j = 0; j < m; j++) {
+    var xx = klemm(u + dx[j], 0, W - 1), yy = klemm(v + dy[j], 0, H - 1), p = (yy * W + xx) * 4;
+    val[3 * j] = D[p]; val[3 * j + 1] = D[p + 1]; val[3 * j + 2] = D[p + 2];
+    sum += D[p] + D[p + 1] + D[p + 2];
+  }
+  var mw = sum / (3 * m), nn = 0;
+  for (j = 0; j < 3 * m; j++) { val[j] -= mw; nn += val[j] * val[j]; }
+  return { dx: new Int32Array(dx), dy: new Int32Array(dy), m: m, val: val, norm: Math.sqrt(nn), r: r };
+}
+function auffrischen(T, img, x, y) {
+  var N = vorlage(img, x, y, T.r), nn = 0;
+  for (var j = 0; j < T.val.length; j++) { T.val[j] = 0.85 * T.val[j] + 0.15 * N.val[j]; nn += T.val[j] * T.val[j]; }
+  T.norm = Math.sqrt(nn);
+  return T;
+}
+function ncc(img, u, v, T) {
+  var D = img.data, W = img.width, val = T.val, dx = T.dx, dy = T.dy, m = T.m;
+  var s = 0, si = 0, sii = 0;
+  for (var j = 0; j < m; j++) {
+    var p = ((v + dy[j]) * W + u + dx[j]) * 4, r = D[p], g = D[p + 1], b = D[p + 2], k = 3 * j;
+    s += val[k] * r + val[k + 1] * g + val[k + 2] * b;
+    si += r + g + b; sii += r * r + g * g + b * b;
+  }
+  var vi = sii - si * si / (3 * m);
+  if (vi <= 1e-6 || T.norm <= 1e-6) return -1;
+  return s / (T.norm * Math.sqrt(vi));
+}
+function suche(img, px, py, T, R) {
+  var W = img.width, H = img.height, r = T.r, x0 = Math.round(px), y0 = Math.round(py);
+  var u1 = Math.max(r, x0 - R), u2 = Math.min(W - 1 - r, x0 + R), v1 = Math.max(r, y0 - R), v2 = Math.min(H - 1 - r, y0 + R);
+  if (u1 > u2 || v1 > v2) return null;
+  var best = -2, bu = u1, bv = v1, u, v, c;
+  for (v = v1; v <= v2; v += 2) for (u = u1; u <= u2; u += 2) { c = ncc(img, u, v, T); if (c > best) { best = c; bu = u; bv = v; } }
+  var cu = bu, cv = bv;
+  for (v = cv - 2; v <= cv + 2; v++) for (u = cu - 2; u <= cu + 2; u++) {
+    if (u < r || v < r || u > W - 1 - r || v > H - 1 - r) continue;
+    c = ncc(img, u, v, T); if (c > best) { best = c; bu = u; bv = v; }
+  }
+  var ox = 0, oy = 0, a, b, den;
+  if (bu - 1 >= r && bu + 1 <= W - 1 - r) {
+    a = ncc(img, bu - 1, bv, T); b = ncc(img, bu + 1, bv, T); den = a - 2 * best + b;
+    if (den < -1e-9) ox = klemm(0.5 * (a - b) / den, -0.5, 0.5);
+  }
+  if (bv - 1 >= r && bv + 1 <= H - 1 - r) {
+    a = ncc(img, bu, bv - 1, T); b = ncc(img, bu, bv + 1, T); den = a - 2 * best + b;
+    if (den < -1e-9) oy = klemm(0.5 * (a - b) / den, -0.5, 0.5);
+  }
+  return { x: bu + ox, y: bv + oy, q: best };
+}
+
+/* Farbe: Fenster mit den meisten passenden Bildpunkten, dann gewichteter Schwerpunkt */
+function mittelFarbe(img, x, y, r) {
+  var D = img.data, W = img.width, H = img.height, rr = Math.max(1, Math.round(r * 0.45));
+  var s = [0, 0, 0], n = 0, u = Math.round(x), v = Math.round(y);
+  for (var dy = -rr; dy <= rr; dy++) for (var dx = -rr; dx <= rr; dx++) {
+    if (dx * dx + dy * dy > rr * rr) continue;
+    var xx = u + dx, yy = v + dy;
+    if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+    var p = (yy * W + xx) * 4; s[0] += D[p]; s[1] += D[p + 1]; s[2] += D[p + 2]; n++;
+  }
+  return n ? [s[0] / n, s[1] / n, s[2] / n] : [128, 128, 128];
+}
+function farbSuche(img, px, py, col, tol, R, r) {
+  var W = img.width, H = img.height, D = img.data, tol2 = tol * tol;
+  var x0 = Math.max(0, Math.round(px) - R), x1 = Math.min(W - 1, Math.round(px) + R);
+  var y0 = Math.max(0, Math.round(py) - R), y1 = Math.min(H - 1, Math.round(py) + R);
+  var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  if (bw < 3 || bh < 3) return null;
+  var I = new Float32Array((bw + 1) * (bh + 1)), x, y, p, d2, dr, dg, db;
+  function gewicht(q) {
+    dr = D[q] - col[0]; dg = D[q + 1] - col[1]; db = D[q + 2] - col[2];
+    d2 = dr * dr + dg * dg + db * db;
+    return d2 < tol2 ? 1 - d2 / tol2 : 0;
+  }
+  for (y = 0; y < bh; y++) {
+    var zeile = 0;
+    for (x = 0; x < bw; x++) {
+      zeile += gewicht(((y + y0) * W + x + x0) * 4);
+      I[(y + 1) * (bw + 1) + x + 1] = I[y * (bw + 1) + x + 1] + zeile;
+    }
+  }
+  var best = 0, bx = -1, by = -1, rr = Math.max(1, r);
+  for (y = 0; y < bh; y++) for (x = 0; x < bw; x++) {
+    var xa = Math.max(0, x - rr), xb = Math.min(bw - 1, x + rr), ya = Math.max(0, y - rr), yb = Math.min(bh - 1, y + rr);
+    var s = I[(yb + 1) * (bw + 1) + xb + 1] - I[ya * (bw + 1) + xb + 1] - I[(yb + 1) * (bw + 1) + xa] + I[ya * (bw + 1) + xa];
+    var ddx = x + x0 - px, ddy = y + y0 - py;
+    s *= 1 - 0.15 * (ddx * ddx + ddy * ddy) / (R * R);
+    if (s > best) { best = s; bx = x + x0; by = y + y0; }
+  }
+  if (bx < 0) return null;
+  var R2 = Math.round(1.4 * r) + 1, sx = 0, sy = 0, sw = 0, zahlP = 0;
+  for (y = by - R2; y <= by + R2; y++) for (x = bx - R2; x <= bx + R2; x++) {
+    if (x < 0 || y < 0 || x >= W || y >= H) continue;
+    if ((x - bx) * (x - bx) + (y - by) * (y - by) > R2 * R2) continue;
+    p = (y * W + x) * 4;
+    var w = gewicht(p);
+    if (w > 0) { sx += x * w; sy += y * w; sw += w; zahlP++; }
+  }
+  if (sw <= 0 || zahlP < Math.max(2, 0.08 * Math.PI * r * r)) return null;
+  return { x: sx / sw, y: sy / sw, q: klemm(zahlP / (0.5 * Math.PI * r * r), 0, 1) };
+}
+function vorhersage(i) {
+  var a = S.pts[i - 1], b = i >= 2 ? S.pts[i - 2] : null, c = i >= 3 ? S.pts[i - 3] : null;
+  if (!a) return null;
+  if (b && c) return { x: 3 * a.x - 3 * b.x + c.x, y: 3 * a.y - 3 * b.y + c.y, v: Math.hypot(a.x - b.x, a.y - b.y) };
+  if (b) return { x: 2 * a.x - b.x, y: 2 * a.y - b.y, v: Math.hypot(a.x - b.x, a.y - b.y) };
+  return { x: a.x, y: a.y, v: null };
+}
+tap($('bVerfolgen'), verfolgen);
+async function verfolgen() {
+  if (verfolgtLaeuft) { stopp = true; return; }
+  var i0 = S.cur, p0 = S.pts[i0];
+  if (!p0) { toast('Tippe zuerst im aktuellen Bild auf das Objekt.'); return; }
+  if (i0 >= S.bilder.length - 1) { toast('Das ist schon das letzte Bild.'); return; }
+  stopWiedergabe();
+  verfolgtLaeuft = true; stopp = false;
+  $('bVerfolgen').textContent = 'Stopp';
+  var T = S.modus === 'muster' ? vorlage(S.bilder[i0].img, p0.x, p0.y, S.r) : null;
+  if (S.modus === 'farbe') { S.farbe = mittelFarbe(S.bilder[i0].img, p0.x, p0.y, S.r); modusAnzeigen(); }
+  var meldung = null;
+  for (var i = i0 + 1; i < S.bilder.length; i++) {
+    if (stopp) break;
+    var vh = vorhersage(i), img = S.bilder[i].img;
+    var R = vh.v === null ? klemm(3 * S.r + 30, 30, 130) : klemm(Math.round(S.r * 0.8 + 0.35 * vh.v + 10), 14, 130);
+    var grenze = T ? 0.45 : 0.15;
+    var e = T ? suche(img, vh.x, vh.y, T, R) : farbSuche(img, vh.x, vh.y, S.farbe, S.tol, R, S.r);
+    if (!e || e.q < grenze + 0.15) {
+      /* Bewegung ändert sich sprunghaft (Aufprall, Stoß): breiter um den letzten Punkt suchen */
+      var a = S.pts[i - 1], R2 = klemm(2 * R + S.r, 40, 170);
+      var e2 = T ? suche(img, a.x, a.y, T, R2) : farbSuche(img, a.x, a.y, S.farbe, S.tol, R2, S.r);
+      if (e2 && (!e || e2.q > e.q)) e = e2;
+    }
+    if (!e || e.q < grenze) {
+      S.cur = i;
+      meldung = 'Objekt in Bild ' + (i + 1) + ' nicht gefunden. Tippe es an und verfolge von dort weiter.';
+      break;
+    }
+    S.pts[i] = { x: e.x, y: e.y, q: e.q, m: false };
+    if (T && e.q > 0.75) auffrischen(T, img, e.x, e.y);
+    S.cur = i;
+    if (i % 2 === 0 || i === S.bilder.length - 1) {
+      $('tRegler').value = S.cur; tInfo(); zeichne(); trackInfo();
+      await naechsterFrame();
+    }
+  }
+  verfolgtLaeuft = false; stopp = false;
+  $('bVerfolgen').textContent = 'Verfolgen ab diesem Bild';
+  strobeCache = null;
+  $('tRegler').value = S.cur; tInfo(); zeichne(); trackInfo(); sperreTabs();
+  if (meldung) toast(meldung, 5000);
+  else toast('Fertig. Prüfe die gelben Punkte und gehe dann weiter.');
+}
+
+/* ---------- Schritt 4: Stroboskopbild ---------- */
+var bgCache = null, strobeCache = null, strobeC = document.createElement('canvas');
+function hintergrund() {
+  if (bgCache) return bgCache;
+  var B = S.bilder, N = B.length, W = S.W, H = S.H, m = Math.min(N, 21), j;
+  var daten = [];
+  for (j = 0; j < m; j++) daten.push(B[Math.round(j * (N - 1) / Math.max(1, m - 1))].img.data);
+  var out = new Uint8ClampedArray(W * H * 4), L = new Float32Array(m), ord = new Int32Array(m), mitte = m >> 1;
+  for (var p = 0; p < W * H * 4; p += 4) {
+    for (j = 0; j < m; j++) {
+      var d = daten[j], l = d[p] * 0.3 + d[p + 1] * 0.59 + d[p + 2] * 0.11, k = j;
+      while (k > 0 && L[k - 1] > l) { L[k] = L[k - 1]; ord[k] = ord[k - 1]; k--; }
+      L[k] = l; ord[k] = j;
+    }
+    var med = daten[ord[mitte]];
+    out[p] = med[p]; out[p + 1] = med[p + 1]; out[p + 2] = med[p + 2]; out[p + 3] = 255;
+  }
+  bgCache = out;
+  return out;
+}
+function nurObjekt() { return S.strobe.nur && anzahlPunkte() > 0; }
+function gezeigteBilder() {
+  var a = [];
+  for (var i = 0; i < S.bilder.length; i += S.strobe.k) if (!nurObjekt() || S.pts[i]) a.push(i);
+  return a;
+}
+function strobeBild() {
+  var key = [S.strobe.modus, nurObjekt(), S.strobe.schwelle, S.strobe.k, S.r, S.W].join('|');
+  if (strobeCache === key) return strobeC;
+  var W = S.W, H = S.H, B = S.bilder, liste = gezeigteBilder();
+  strobeC.width = W; strobeC.height = H;
+  var ctx = strobeC.getContext('2d'), out = ctx.createImageData(W, H), o = out.data;
+  var nur = nurObjekt(), rr = Math.max(8, Math.round(1.9 * S.r)), modus = S.strobe.modus;
+  var thr = S.strobe.schwelle, rampe = 0.5 * thr + 10;
+  var bg = modus === 'diff' || nur ? hintergrund() : null;
+  if (bg) o.set(bg); else o.set(B[liste[0]].img.data);
+  liste.forEach(function (i) {
+    var d = B[i].img.data, x0 = 0, x1 = W - 1, y0 = 0, y1 = H - 1, cx = 0, cy = 0;
+    if (nur) {
+      cx = S.pts[i].x; cy = S.pts[i].y;
+      x0 = Math.max(0, Math.floor(cx - rr)); x1 = Math.min(W - 1, Math.ceil(cx + rr));
+      y0 = Math.max(0, Math.floor(cy - rr)); y1 = Math.min(H - 1, Math.ceil(cy + rr));
+    }
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+      if (nur && (x - cx) * (x - cx) + (y - cy) * (y - cy) > rr * rr) continue;
+      var p = (y * W + x) * 4;
+      if (modus === 'diff') {
+        var df = Math.abs(d[p] - bg[p]) + Math.abs(d[p + 1] - bg[p + 1]) + Math.abs(d[p + 2] - bg[p + 2]);
+        var a = (df - thr) / rampe;
+        if (a <= 0) continue;
+        if (a > 1) a = 1;
+        o[p] += (d[p] - o[p]) * a; o[p + 1] += (d[p + 1] - o[p + 1]) * a; o[p + 2] += (d[p + 2] - o[p + 2]) * a;
+      } else if (modus === 'hell') {
+        if (d[p] > o[p]) o[p] = d[p]; if (d[p + 1] > o[p + 1]) o[p + 1] = d[p + 1]; if (d[p + 2] > o[p + 2]) o[p + 2] = d[p + 2];
+      } else {
+        if (d[p] < o[p]) o[p] = d[p]; if (d[p + 1] < o[p + 1]) o[p + 1] = d[p + 1]; if (d[p + 2] < o[p + 2]) o[p + 2] = d[p + 2];
+      }
+    }
+  });
+  ctx.putImageData(out, 0, 0);
+  strobeCache = key;
+  return strobeC;
+}
+function strobeDt() { return S.bilder.length > 1 ? S.strobe.k * (S.bilder[1].t - S.bilder[0].t) : 0; }
+function zeichneStrobeEinblendungen(ctx, T) {
+  var liste = gezeigteBilder();
+  if ($('cAchsen').checked) zeichneAchsen(ctx, T, false);
+  if ($('cMassstab').checked) zeichneMassstab(ctx, T, false);
+  if ($('cBahn').checked) zeichneSpur(ctx, T, { linie: true, punkte: false });
+  var nr = 0;
+  liste.forEach(function (i) {
+    var p = S.pts[i];
+    nr++;
+    if (!p) return;
+    var X = T.x + p.x * T.s, Y = T.y + p.y * T.s;
+    if ($('cPunkte').checked) {
+      ctx.beginPath(); ctx.arc(X, Y, 3.6, 0, 2 * Math.PI);
+      ctx.fillStyle = '#ff3b30'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#fff'; ctx.stroke();
+    }
+    if ($('cNummern').checked) {
+      ctx.font = '700 12px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.fillStyle = '#fff';
+      var ny = Y - Math.max(12, S.r * T.s + 8);
+      ctx.strokeText(String(nr), X, ny); ctx.fillText(String(nr), X, ny);
+    }
+  });
+  if ($('cZeit').checked) textBox(ctx, T.x + 10, T.y + 18, 'Zeitabstand: Δt = ' + fest(strobeDt() * 1000, 1) + ' ms', '#fff', 'links');
+}
+function strobeAnzeigen() {
+  $('kWert').textContent = S.strobe.k;
+  $('cNurObjekt').disabled = anzahlPunkte() === 0;
+  var n = gezeigteBilder().length;
+  $('strobeInfo').innerHTML = n + ' Bilder im Abstand <span class="f"><i>Δt</i> = ' + fest(strobeDt() * 1000, 1) + ' ms</span>' +
+    (anzahlPunkte() === 0 ? '<br>Ohne Messpunkte wird das ganze Bild verglichen.' : '');
+  if (strobeCache === null && !bgCache) {
+    fortschrittAuf('Stroboskopbild wird berechnet', ''); $('mAbbruch').hidden = true; fortschritt(0.5);
+    setTimeout(function () { strobeBild(); fortschrittZu(); $('mAbbruch').hidden = false; zeichne(); }, 40);
+  }
+}
+$('sStrobe').addEventListener('change', function () { S.strobe.modus = this.value; zeichne(); });
+$('cNurObjekt').addEventListener('change', function () { S.strobe.nur = this.checked; strobeAnzeigen(); zeichne(); });
+$('rSchwelle').addEventListener('input', function () { S.strobe.schwelle = Number(this.value); zeichne(); });
+tap($('kMinus'), function () { if (S.strobe.k > 1) { S.strobe.k--; strobeAnzeigen(); zeichne(); } });
+tap($('kPlus'), function () { if (S.strobe.k < 10) { S.strobe.k++; strobeAnzeigen(); zeichne(); } });
+['cPunkte', 'cNummern', 'cBahn', 'cAchsen', 'cMassstab', 'cZeit'].forEach(function (id) {
+  $(id).addEventListener('change', function () { zeichne(); });
+});
+tap($('bStrobeSichern'), function () {
+  var e = 2, k = 1.6, c = document.createElement('canvas');
+  c.width = S.W * e; c.height = S.H * e;
+  var ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(strobeBild(), 0, 0, c.width, c.height);
+  ctx.save(); ctx.scale(k, k);
+  zeichneStrobeEinblendungen(ctx, { x: 0, y: 0, s: e / k });
+  ctx.restore();
+  c.toBlob(function (blob) { if (blob) sichereDatei(blob, 'Stroboskopbild.png'); }, 'image/png');
+});
+
+/* ---------- Auswertung: Reihen, Ableitungen, Ausgleich ---------- */
+function glaette(f, n) {
+  if (n <= 1) return f.slice();
+  var h = (n - 1) / 2, out = [];
+  for (var i = 0; i < f.length; i++) {
+    if (f[i] === null) { out.push(null); continue; }
+    var k = Math.min(h, i, f.length - 1 - i), j;
+    while (k > 0) {
+      var ok = true;
+      for (j = -k; j <= k; j++) if (f[i + j] === null) { ok = false; break; }
+      if (ok) break;
+      k--;
+    }
+    var s = 0;
+    for (j = -k; j <= k; j++) s += f[i + j];
+    out.push(s / (2 * k + 1));
+  }
+  return out;
+}
+function abl(t, f) {
+  return f.map(function (_, i) {
+    if (i === 0 || i === f.length - 1 || f[i - 1] === null || f[i + 1] === null) return null;
+    return (f[i + 1] - f[i - 1]) / (t[i + 1] - t[i - 1]);
+  });
+}
+function reihen() {
+  var t = S.bilder.map(function (b) { return b.t; }), x = [], y = [];
+  S.pts.forEach(function (p) {
+    if (p) { var w = zuWelt(p); x.push(w.x); y.push(w.y); } else { x.push(null); y.push(null); }
+  });
+  x = glaette(x, S.glatt); y = glaette(y, S.glatt);
+  var s = [], summe = 0, letzte = -1;
+  for (var i = 0; i < x.length; i++) {
+    if (x[i] === null) { s.push(null); continue; }
+    if (letzte >= 0) summe += Math.hypot(x[i] - x[letzte], y[i] - y[letzte]);
+    s.push(summe); letzte = i;
+  }
+  var vx = abl(t, x), vy = abl(t, y), vb = abl(t, s);
+  return {
+    t: t, x: x, y: y, s: s, vx: vx, vy: vy, vb: vb, ax: abl(t, vx), ay: abl(t, vy), ab: abl(t, vb),
+    v: vx.map(function (a, i) { return a === null || vy[i] === null ? null : Math.hypot(a, vy[i]); })
+  };
+}
+function loese3(A, b) {
+  for (var c = 0; c < 3; c++) {
+    var piv = c;
+    for (var r = c + 1; r < 3; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+    var tmp = A[c]; A[c] = A[piv]; A[piv] = tmp; tmp = b[c]; b[c] = b[piv]; b[piv] = tmp;
+    if (Math.abs(A[c][c]) < 1e-15) return null;
+    for (r = c + 1; r < 3; r++) {
+      var f = A[r][c] / A[c][c];
+      for (var k = c; k < 3; k++) A[r][k] -= f * A[c][k];
+      b[r] -= f * b[c];
+    }
+  }
+  var x = [0, 0, 0];
+  for (c = 2; c >= 0; c--) {
+    var s = b[c];
+    for (k = c + 1; k < 3; k++) s -= A[c][k] * x[k];
+    x[c] = s / A[c][c];
+  }
+  return x;
+}
+function ausgleich(t, f, typ) {
+  var X = [], Y = [], i;
+  for (i = 0; i < f.length; i++) if (f[i] !== null) { X.push(t[i]); Y.push(f[i]); }
+  var n = X.length, mind = { konst: 2, urspr: 2, linear: 3, quad: 4 }[typ];
+  if (!typ || n < mind) return null;
+  var sx = 0, sy = 0, sxx = 0, sxy = 0, c;
+  for (i = 0; i < n; i++) { sx += X[i]; sy += Y[i]; sxx += X[i] * X[i]; sxy += X[i] * Y[i]; }
+  if (typ === 'konst') c = [sy / n, 0, 0];
+  else if (typ === 'urspr') { if (sxx <= 0) return null; c = [0, sxy / sxx, 0]; }
+  else if (typ === 'linear') {
+    var den = n * sxx - sx * sx; if (Math.abs(den) < 1e-15) return null;
+    var m = (n * sxy - sx * sy) / den; c = [(sy - m * sx) / n, m, 0];
+  } else {
+    var S3 = 0, S4 = 0, sx2y = 0;
+    for (i = 0; i < n; i++) { var q = X[i] * X[i]; S3 += q * X[i]; S4 += q * q; sx2y += q * Y[i]; }
+    var lsg = loese3([[n, sx, sxx], [sx, sxx, S3], [sxx, S3, S4]], [sy, sxy, sx2y]);
+    if (!lsg) return null;
+    c = lsg;
+  }
+  var mw = sy / n, ssr = 0, sst = 0;
+  for (i = 0; i < n; i++) {
+    var e = Y[i] - (c[0] + c[1] * X[i] + c[2] * X[i] * X[i]);
+    ssr += e * e; sst += (Y[i] - mw) * (Y[i] - mw);
+  }
+  return { typ: typ, c: c, r2: sst > 0 ? 1 - ssr / sst : null, n: n };
+}
+
+/* ---------- Schritt 5: Diagramme ---------- */
+var GROESSE_TEXT = {
+  x: 'Ort in Richtung der x-Achse aus Schritt 2.',
+  y: 'Ort in Richtung der y-Achse aus Schritt 2 (nach oben positiv).',
+  bahn: 'Weg entlang der Bahn. Die Geschwindigkeit ist dann ihr Betrag.'
+};
+function konfig(R) {
+  var g = S.groesse, sub = g === 'bahn' ? '' : g;
+  if (g === 'bahn') return [
+    { sym: 's', sub: '', p: 0, f: R.s, farbe: '#1f6feb', art: 'Weg' },
+    { sym: 'v', sub: '', p: 1, f: R.vb, farbe: '#1a7f37', art: 'Geschwindigkeit' },
+    { sym: 'a', sub: '', p: 2, f: R.ab, farbe: '#c0272d', art: 'Beschleunigung' }];
+  return [
+    { sym: g, sub: '', p: 0, f: R[g], farbe: '#1f6feb', art: 'Ort' },
+    { sym: 'v', sub: sub, p: 1, f: R['v' + g], farbe: '#1a7f37', art: 'Geschwindigkeit' },
+    { sym: 'a', sub: sub, p: 2, f: R['a' + g], farbe: '#c0272d', art: 'Beschleunigung' }];
+}
+function symHTML(k) { return '<i>' + k.sym + '</i>' + (k.sub ? '<sub><i>' + k.sub + '</i></sub>' : ''); }
+function einheitHTML(p) {
+  if (p <= 0) return 'm';
+  return '<span class="fr"><span>m</span><span>' + (p === 1 ? 's' : (p === 2 ? 's²' : 's³')) + '</span></span>';
+}
+function wertHTML(v, p) { return sig(v, 3) + ' ' + einheitHTML(p); }
+function termHTML(c, p, potenz, erster) {
+  var v = c, vz = '';
+  if (!erster) { vz = v < 0 ? ' − ' : ' + '; v = Math.abs(v); }
+  var t = potenz === 0 ? '' : (potenz === 1 ? ' · <i>t</i>' : ' · <i>t</i>²');
+  return vz + wertHTML(v, p + potenz) + t;
+}
+function fitHTML(k, fit, K) {
+  if (!fit) return '';
+  var c = fit.c, links = '<span class="f">' + symHTML(k) + (fit.typ === 'konst' ? '' : '(<i>t</i>)') + ' = ';
+  var gl;
+  if (fit.typ === 'konst') gl = wertHTML(c[0], k.p);
+  else if (fit.typ === 'urspr') gl = termHTML(c[1], k.p, 1, true);
+  else if (fit.typ === 'linear') gl = termHTML(c[1], k.p, 1, true) + termHTML(c[0], k.p, 0, false);
+  else gl = termHTML(c[2], k.p, 2, true) + termHTML(c[1], k.p, 1, false) + termHTML(c[0], k.p, 0, false);
+  var h = links + gl + '</span>';
+  if (fit.r2 !== null && fit.typ !== 'konst') h += ' &nbsp; <span class="f"><i>R</i>² = ' + fest(fit.r2, 4) + '</span>';
+  var naechste = K[K.indexOf(k) + 1];
+  if ((fit.typ === 'linear' || fit.typ === 'urspr') && naechste) {
+    h += '<br>Die Steigung ist ' + (k.p === 0 ? 'die Geschwindigkeit' : 'die Beschleunigung') +
+      ' <span class="f">' + symHTML(naechste) + ' = ' + wertHTML(c[1], k.p + 1) + '</span>.';
+  }
+  if (fit.typ === 'quad' && k.p === 0) {
+    var a = K[2], v = K[1];
+    h += '<br>Vergleich mit <span class="f">' + symHTML(k) + '(<i>t</i>) = <span class="fr"><span>1</span><span>2</span></span> · ' + symHTML(a) +
+      ' · <i>t</i>² + ' + symHTML(v) + '<sub>0</sub> · <i>t</i> + ' + symHTML(k) + '<sub>0</sub></span> liefert <span class="f">' + symHTML(a) + ' = ' +
+      wertHTML(2 * c[2], 2) + '</span> und <span class="f">' + symHTML(v) + '<sub>0</sub> = ' + wertHTML(c[1], 1) + '</span>.';
+  }
+  if (fit.typ === 'konst') h += '<br>Das ist der Mittelwert aus ' + fit.n + ' Messwerten.';
+  return h;
+}
+function feinSchritt(spanne, ziel) {
+  var roh = spanne / ziel, e = Math.pow(10, Math.floor(Math.log10(roh))), f = roh / e;
+  return (f < 1.5 ? 1 : (f < 3.5 ? 2 : (f < 7.5 ? 5 : 10))) * e;
+}
+function tickText(v, st) {
+  var d = Math.max(0, -Math.floor(Math.log10(st) + 1e-9));
+  return fest(v, d);
+}
+function zeichneEinheit(ctx, x, y, p) {
+  if (p <= 0) { ctx.font = '15px ' + MATHE; ctx.textAlign = 'left'; ctx.fillText('m', x, y); return ctx.measureText('m').width; }
+  var nenner = p === 1 ? 's' : (p === 2 ? 's²' : 's³');
+  ctx.font = '13px ' + MATHE;
+  var w = Math.max(ctx.measureText('m').width, ctx.measureText(nenner).width) + 4;
+  ctx.textAlign = 'center';
+  ctx.fillText('m', x + w / 2, y - 7.5); ctx.fillText(nenner, x + w / 2, y + 8.5);
+  ctx.fillRect(x, y - 0.6, w, 1.2);
+  ctx.textAlign = 'left';
+  return w;
+}
+function zeichneGroessenLabel(ctx, x, y, sym, sub, p) {
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = 'italic 17px ' + MATHE; ctx.fillText(sym, x, y); x += ctx.measureText(sym).width;
+  if (sub) { ctx.font = 'italic 12px ' + MATHE; ctx.fillText(sub, x + 0.5, y + 5); x += ctx.measureText(sub).width + 1.5; }
+  ctx.font = '15px ' + MATHE; ctx.fillText(' in ', x, y); x += ctx.measureText(' in ').width;
+  if (p === 's') { ctx.fillText('s', x, y); return x + ctx.measureText('s').width; }
+  return x + zeichneEinheit(ctx, x, y, p);
+}
+var diagKarten = [];
+function diagrammeAnzeigen() {
+  if (S.schritt !== 5) return;
+  Array.prototype.forEach.call(document.querySelectorAll('#segGroesse button'), function (b) { b.classList.toggle('an', b.getAttribute('data-g') === S.groesse); });
+  Array.prototype.forEach.call(document.querySelectorAll('#segGlatt button'), function (b) { b.classList.toggle('an', Number(b.getAttribute('data-n')) === S.glatt); });
+  Array.prototype.forEach.call(document.querySelectorAll('#segWerkzeug button'), function (b) { b.classList.toggle('an', b.getAttribute('data-w') === S.werkzeug); });
+  $('groesseText').textContent = GROESSE_TEXT[S.groesse];
+  $('werkzeugText').textContent = S.werkzeug === 'tangente'
+    ? 'Tippe in das obere oder mittlere Diagramm. Die Tangente zeigt mit dem Steigungsdreieck die Änderungsrate.'
+    : 'Tippe in ein Diagramm, um den nächsten Messpunkt abzulesen.';
+  var R = reihen(), K = konfig(R);
+  for (var nr = 0; nr < 3; nr++) {
+    var k = K[nr];
+    $('dTitel' + nr).innerHTML = '<span class="f"><i>t</i>-' + symHTML(k) + '</span>-Diagramm <span style="font-weight:400;color:#5b6573">(' + k.art + ')</span>';
+    $('dFit' + nr).value = S.fit[nr];
+    var fit = ausgleich(R.t, k.f, S.fit[nr]);
+    $('dFuss' + nr).innerHTML = fitHTML(k, fit, K);
+    zeichneDiagramm(nr, k, R.t, fit, K);
+  }
+  ablesenAnzeigen(R, K);
+}
+function zeichneDiagramm(nr, k, t, fit, K) {
+  var cv = $('dCv' + nr), d = window.devicePixelRatio || 1;
+  var w = cv.clientWidth, h = cv.clientHeight;
+  if (w < 20 || h < 20) return;
+  cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h);
+  var L = 62, Rr = 58, T = 34, U = 16;
+  var werte = [], i;
+  for (i = 0; i < t.length; i++) if (k.f[i] !== null) werte.push(k.f[i]);
+  var tmax = t[t.length - 1] || 1;
+  var stT = feinSchritt(tmax, 6), tEnde = Math.ceil(tmax * 1.03 / stT) * stT;
+  var fitW = function (tt) { return fit.c[0] + fit.c[1] * tt + fit.c[2] * tt * tt; };
+  if (fit) for (i = 0; i <= 20; i++) werte.push(fitW(tEnde * i / 20));
+  var ymin = 0, ymax = 0;
+  werte.forEach(function (v) { if (v < ymin) ymin = v; if (v > ymax) ymax = v; });
+  if (ymax - ymin < 1e-9) { ymax = 1; ymin = 0; }
+  var stY = feinSchritt(ymax - ymin, 5);
+  ymin = Math.floor(ymin / stY - 1e-9) * stY; ymax = Math.ceil(ymax / stY + 1e-9) * stY;
+  var X = function (tt) { return L + tt / tEnde * (w - L - Rr); };
+  var Y = function (v) { return T + (ymax - v) / (ymax - ymin) * (h - T - U); };
+  cv._abb = { X: X, Y: Y, t: t, f: k.f, L: L, Rr: Rr, T: T, U: U, w: w, h: h };
+
+  ctx.strokeStyle = '#e3e6ea'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (var tt = stT; tt <= tEnde + 1e-9; tt += stT) { ctx.moveTo(Math.round(X(tt)) + 0.5, T); ctx.lineTo(Math.round(X(tt)) + 0.5, h - U); }
+  for (var vv = ymin; vv <= ymax + 1e-9; vv += stY) { ctx.moveTo(L, Math.round(Y(vv)) + 0.5); ctx.lineTo(w - Rr, Math.round(Y(vv)) + 0.5); }
+  ctx.stroke();
+
+  var y0 = Math.round(Y(0)) + 0.5;
+  ctx.strokeStyle = '#1f2933'; ctx.fillStyle = '#1f2933'; ctx.lineWidth = 1.4;
+  pfeil(ctx, L, y0, w - Rr + 22, y0, 9);
+  pfeil(ctx, L + 0.5, h - U, L + 0.5, T - 22, 9);
+
+  ctx.font = '12px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  ctx.fillStyle = '#5b6573'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (vv = ymin; vv <= ymax + 1e-9; vv += stY) {
+    if (Math.abs(vv) < stY * 1e-6) continue;
+    ctx.fillText(minus(tickText(vv, stY)), L - 7, Y(vv));
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  var unten = y0 + 14 > h - 2;
+  for (tt = stT; tt <= tEnde + 1e-9; tt += stT) {
+    ctx.fillText(tickText(tt, stT), X(tt), unten ? y0 - 16 : y0 + 4);
+  }
+  ctx.textAlign = 'right'; ctx.fillText('0', L - 5, y0 + 3);
+
+  ctx.fillStyle = '#1f2933';
+  zeichneGroessenLabel(ctx, w - Rr + 13, y0 + (unten ? -16 : 17), 't', '', 's');
+  zeichneGroessenLabel(ctx, L + 12, T - 20, k.sym, k.sub, k.p);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(L, T - 4, w - L - Rr + 4, h - T - U + 8); ctx.clip();
+  if (fit) {
+    ctx.strokeStyle = k.farbe; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (i = 0; i <= 80; i++) { var tf = tEnde * i / 80; if (i) ctx.lineTo(X(tf), Y(fitW(tf))); else ctx.moveTo(X(tf), Y(fitW(tf))); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  var tan = S.tangente && S.tangente.nr === nr ? S.tangente.i : null;
+  if (tan !== null && K[nr + 1] && k.f[tan] !== null && K[nr + 1].f[tan] !== null) {
+    zeichneTangente(ctx, X, Y, t[tan], k.f[tan], K[nr + 1].f[tan], tEnde, stT, k);
+  }
+  for (i = 0; i < t.length; i++) {
+    if (k.f[i] === null) continue;
+    ctx.beginPath(); ctx.arc(X(t[i]), Y(k.f[i]), 3.6, 0, 2 * Math.PI);
+    ctx.fillStyle = k.farbe; ctx.fill();
+  }
+  if (S.wahl !== null && k.f[S.wahl] !== null && k.f[S.wahl] !== undefined) {
+    var px = X(t[S.wahl]), py = Y(k.f[S.wahl]);
+    ctx.strokeStyle = 'rgba(31,41,51,0.35)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, T); ctx.lineTo(px, h - U); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, 2 * Math.PI); ctx.lineWidth = 2.5; ctx.strokeStyle = '#1f2933'; ctx.stroke();
+  }
+  ctx.restore();
+}
+function zeichneTangente(ctx, X, Y, ti, fi, m, tEnde, stT, k) {
+  ctx.strokeStyle = '#e8730c'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(fi + m * (0 - ti))); ctx.lineTo(X(tEnde), Y(fi + m * (tEnde - ti))); ctx.stroke();
+  var dt = stT;
+  if (ti + dt > tEnde) dt = -dt;
+  var ax = X(ti), ay = Y(fi), bx = X(ti + dt), cy = Y(fi + m * dt);
+  ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, ay); ctx.lineTo(bx, cy); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#b4520a'; ctx.textBaseline = 'middle';
+  ctx.font = 'italic 14px ' + MATHE;
+  var dtText = 'Δt = ' + fest(Math.abs(dt), 3).replace(/,?0+$/, '') + ' s';
+  ctx.textAlign = 'center';
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineJoin = 'round';
+  ctx.strokeText(dtText, (ax + bx) / 2, ay + (cy < ay ? 13 : -13));
+  ctx.fillText(dtText, (ax + bx) / 2, ay + (cy < ay ? 13 : -13));
+  var text = 'Δ' + k.sym + (k.sub ? k.sub : '') + ' = ' + minus(sig(m * dt, 3)) + ' ';
+  ctx.font = 'italic 14px ' + MATHE;
+  var tw = ctx.measureText(text).width;
+  ctx.font = '13px ' + MATHE;
+  var ew = k.p === 0 ? ctx.measureText('m').width + 2 : Math.max(ctx.measureText('m').width, ctx.measureText('s').width) + 4;
+  var lx = dt > 0 ? bx + 7 : bx - 7 - tw - ew, ly = (ay + cy) / 2;
+  ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fillRect(lx - 3, ly - 17, tw + ew + 6, 34);
+  ctx.fillStyle = '#b4520a'; ctx.textAlign = 'left'; ctx.font = 'italic 14px ' + MATHE;
+  ctx.fillText(text, lx, ly);
+  zeichneEinheit(ctx, lx + tw, ly, k.p);
+}
+function naechsterPunkt(cv, e) {
+  var A = cv._abb; if (!A) return null;
+  var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  var best = null, bd = 1e9;
+  for (var i = 0; i < A.t.length; i++) {
+    if (A.f[i] === null) continue;
+    var dx = A.X(A.t[i]) - mx, dy = A.Y(A.f[i]) - my, dd = dx * dx * 1 + dy * dy * 0.15;
+    if (dd < bd) { bd = dd; best = i; }
+  }
+  return best;
+}
+[0, 1, 2].forEach(function (nr) {
+  var cv = $('dCv' + nr);
+  cv.addEventListener('pointerdown', function (e) {
+    var i = naechsterPunkt(cv, e);
+    if (i === null) return;
+    S.wahl = i;
+    S.tangente = S.werkzeug === 'tangente' && nr < 2 ? { nr: nr, i: i } : (S.werkzeug === 'tangente' ? S.tangente : null);
+    diagrammeAnzeigen();
+  });
+  $('dFit' + nr).addEventListener('change', function () { S.fit[nr] = this.value; diagrammeAnzeigen(); });
+});
+function ablesenAnzeigen(R, K) {
+  var i = S.wahl, el = $('ablesen');
+  if (i === null || i === undefined || i >= R.t.length) { el.innerHTML = ''; return; }
+  var h = '<b>Bild ' + (i + 1) + '</b>: <span class="f"><i>t</i> = ' + fest(R.t[i], 3) + ' s</span>';
+  K.forEach(function (k) {
+    h += '<br><span class="f">' + symHTML(k) + ' = ' + (k.f[i] === null ? 'nicht bestimmbar' : sig(k.f[i], 3) + ' ' + einheitHTML(k.p)) + '</span>';
+  });
+  if (S.tangente) {
+    var nr = S.tangente.nr, k = K[nr], n2 = K[nr + 1], j = S.tangente.i;
+    if (k && n2 && k.f[j] !== null && n2.f[j] !== null) {
+      h += '<br><br><b>Tangente bei <span class="f"><i>t</i> = ' + fest(R.t[j], 3) + ' s</span></b><br>' +
+        'Steigung <span class="f"><span class="fr"><span>Δ' + symHTML(k) + '</span><span>Δ<i>t</i></span></span> = ' + symHTML(n2) + ' = ' +
+        wertHTML(n2.f[j], n2.p) + '</span>';
+    } else h += '<br><br>An diesem Punkt lässt sich keine Tangente bestimmen.';
+  }
+  el.innerHTML = h;
+}
+function segment(id, attr, setze) {
+  Array.prototype.forEach.call(document.querySelectorAll('#' + id + ' button'), function (b) {
+    tap(b, function () { setze(b.getAttribute(attr)); diagrammeAnzeigen(); });
+  });
+}
+segment('segGroesse', 'data-g', function (v) { S.groesse = v; });
+segment('segGlatt', 'data-n', function (v) { S.glatt = Number(v); });
+segment('segWerkzeug', 'data-w', function (v) { S.werkzeug = v; if (v !== 'tangente') S.tangente = null; });
+
+/* ---------- Schritt 6: Tabelle ---------- */
+var SPALTEN = [
+  ['t', '', 's', 't', 3], ['x', '', 0, 'x', 3], ['y', '', 0, 'y', 3],
+  ['v', 'x', 1, 'vx', 2], ['v', 'y', 1, 'vy', 2], ['v', '', 1, 'v', 2],
+  ['a', 'x', 2, 'ax', 2], ['a', 'y', 2, 'ay', 2]
+];
+function tabelleAnzeigen() {
+  var R = reihen();
+  var h = '<table class="werte"><thead><tr><th>Bild</th>';
+  SPALTEN.forEach(function (s) {
+    h += '<th><span class="f">' + symHTML({ sym: s[0], sub: s[1] }) + ' in ' + (s[2] === 's' ? 's' : einheitHTML(s[2])) + '</span></th>';
+  });
+  h += '</tr></thead><tbody>';
+  for (var i = 0; i < R.t.length; i++) {
+    h += '<tr><td>' + (i + 1) + '</td>';
+    SPALTEN.forEach(function (s) {
+      var v = R[s[3]][i];
+      h += v === null ? '<td class="leer"></td>' : '<td>' + fest(v, s[4]) + '</td>';
+    });
+    h += '</tr>';
+  }
+  $('tabelle').innerHTML = h + '</tbody></table>';
+}
+function tabellenText(trenner) {
+  var R = reihen(), z = [];
+  z.push(['Bild'].concat(SPALTEN.map(function (s) {
+    return s[0] + s[1] + ' in ' + (s[2] === 's' ? 's' : (s[2] === 0 ? 'm' : (s[2] === 1 ? 'm/s' : 'm/s^2')));
+  })).join(trenner));
+  for (var i = 0; i < R.t.length; i++) {
+    z.push([String(i + 1)].concat(SPALTEN.map(function (s) {
+      var v = R[s[3]][i];
+      return v === null ? '' : v.toFixed(s[4] + 1).replace('.', ',');
+    })).join(trenner));
+  }
+  return z.join('\r\n') + '\r\n';
+}
+tap($('bCsv'), function () {
+  sichereDatei(new Blob([tabellenText(';')], { type: 'text/csv' }), 'Messwerte.csv');
+});
+tap($('bKopieren'), function () {
+  var text = tabellenText('\t');
+  function alt() {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    toast(ok ? 'Tabelle kopiert. In Excel einfügen.' : 'Kopieren ist hier nicht möglich. Nutze „Als Tabelle sichern“.');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { toast('Tabelle kopiert. In Excel einfügen.'); }, alt);
+  } else alt();
+});
+
+/* ---------- Start ---------- */
+var groesseUhr = null;
+window.addEventListener('resize', function () {
+  clearTimeout(groesseUhr);
+  groesseUhr = setTimeout(function () {
+    if (S.schritt <= 4) { passeBuehne(); zeichne(); }
+    if (S.schritt === 5) diagrammeAnzeigen();
+  }, 80);
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+passeBuehne();
+zeigeSchritt(1);
+window.__labor = {
+  S: S, ladeURL: function (url) { return ladeVideo(url, 'Test').then(neueQuelle); },
+  zeige: zeigeSchritt, setzePunkt: setzePunkt, verfolgen: verfolgen, einlesen: einlesen,
+  reihen: reihen, ausgleich: ausgleich, geheZuBild: geheZuBild, demo: function () { quelleDemo(); S.fps = 60; neueQuelle(60); S.n = 3; bereichAnzeigen(); }
+};
+
+})();
+</script>
