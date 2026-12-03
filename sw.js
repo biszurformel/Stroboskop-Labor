@@ -1,5 +1,5 @@
 /* Offline-Speicher für das Stroboskop-Labor. Bei jeder neuen Fassung VERSION erhöhen. */
-var VERSION = 'stroboskop-2';
+var VERSION = 'stroboskop-3';
 var DATEIEN = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {

@@ -145,6 +145,73 @@ table.werte td.leer{background:#fafafa}
   .logo span{display:none}
 }
 @media (max-width:480px){ .tab{padding:6px 8px;font-size:13px} .tab b{display:none} }
+
+/* ---------- Gestaltung 2: klares Bedienfeld ohne blasse Elemente ---------- */
+.tab{color:#e6ebf1}
+.tab.zu{padding:7px 3px;color:#aeb8c5}
+.tab.zu .tname{display:none}
+.tab.zu b{background:transparent;box-shadow:inset 0 0 0 1.5px #66748a;color:#c3ccd7;margin-right:0}
+.panel{background:#f2f4f7;padding:0 14px;padding-right:max(14px,env(safe-area-inset-right))}
+.pkopf{display:flex;align-items:center;justify-content:space-between;padding:16px 2px 10px}
+.pkopf h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+.hilfeKnopf{width:34px;height:34px;border-radius:50%;border:1.5px solid #c7ced8;background:#fff;color:#3b4654;
+  font-weight:700;font-size:16px;cursor:pointer;touch-action:manipulation;flex:none}
+.panel.hilfe-an .hilfeKnopf{background:var(--dunkel);border-color:var(--dunkel);color:#fff}
+.hilfe{display:none;background:#fff;border-left:3px solid var(--rot);border-radius:10px;padding:10px 12px;
+  font-size:14px;color:#2b3440;margin-bottom:10px;line-height:1.45}
+.panel.hilfe-an .hilfe{display:block}
+.panel.hilfe-an .hilfe:empty{display:none}
+.hilfe ul{margin:6px 0 0;padding-left:18px}
+.hilfe li{margin:3px 0}
+.karte{background:#fff;border-radius:14px;padding:12px 14px 12px;margin-bottom:10px;
+  box-shadow:0 1px 2px rgba(16,24,40,.06),0 0 0 1px rgba(16,24,40,.05)}
+.karte h2{display:flex;align-items:center;gap:8px;font-size:14.5px;letter-spacing:0;text-transform:none;
+  color:var(--text);margin:0 0 10px;font-weight:700}
+.karte h2 svg{width:18px;height:18px;fill:currentColor;color:var(--rot);flex:none}
+.zeile{display:flex;align-items:center;gap:10px;margin:8px 0;min-height:40px}
+.zeile .etikett{flex:1;font-size:14.5px;color:#2b3440}
+.zeile select{flex:0 1 170px;min-width:0;height:40px;padding:0 8px;border:1px solid #d5dbe3;border-radius:10px;background:#fff;font-size:14.5px}
+.zeile input[type=range]{flex:0 1 165px;min-width:0;accent-color:var(--rot)}
+.eingabe{display:inline-flex;align-items:center;border:1px solid #d5dbe3;border-radius:10px;overflow:hidden;background:#fff;height:40px}
+.eingabe input{width:62px;border:0;padding:0 6px;text-align:right;font-variant-numeric:tabular-nums;height:100%;outline:none;background:transparent;font-size:15px}
+.eingabe i{font-style:normal;font-size:13px;color:#4a5563;padding:0 10px 0 2px}
+.eingabe:focus-within{border-color:var(--rot);box-shadow:0 0 0 3px rgba(192,39,45,.15)}
+.abzeichen{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:#e6f4ea;color:#1a6b34;margin:0 0 4px}
+.abzeichen.warn{background:#fff1db;color:#8a5200}
+.abzeichen:empty{display:none}
+label.schalter{justify-content:space-between;min-height:40px;margin:4px 0;font-size:14.5px;color:#2b3440}
+label.schalter input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:#cfd5dd;
+  position:relative;flex:none;transition:background .2s;margin:0;cursor:pointer;accent-color:auto}
+label.schalter input::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+label.schalter input:checked{background:var(--rot)}
+label.schalter input:checked::after{transform:translateX(18px)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{position:relative;cursor:pointer;touch-action:manipulation}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chip span{display:flex;align-items:center;gap:8px;height:40px;padding:0 11px;border-radius:10px;border:1px solid #d5dbe3;
+  background:#fff;font-size:14px;font-weight:600;color:#3b4654;user-select:none;-webkit-user-select:none}
+.chip span::before{content:"";width:17px;height:17px;border-radius:5px;border:1.5px solid #aeb8c5;flex:none;box-sizing:border-box}
+.chip input:checked + span{border-color:var(--rot);background:#fdf1f1;color:#9e1f24}
+.chip input:checked + span::before{border-color:var(--rot);background:var(--rot) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6l4.6-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.knopf{min-height:44px;border-radius:11px;font-size:15px;border-color:#d5dbe3;color:#2b3440}
+.knopf.haupt{color:#fff;box-shadow:0 2px 6px rgba(192,39,45,.28)}
+.knopf.dunkel{color:#fff}
+.textknopf{border:0;background:none;color:var(--rot);font-weight:600;padding:6px 0 2px;font-size:14.5px;cursor:pointer;touch-action:manipulation}
+.info{background:#f4f6f9;font-size:13.5px;color:#2b3440;margin:8px 0 2px}
+.segment{background:#eef1f5;border-radius:11px;margin:0 0 4px}
+.segment button{min-height:38px;color:#4a5563}
+.stepper{border-color:#d5dbe3;border-radius:10px;background:#fff;flex:none}
+.stepper button{background:#fff;width:40px;height:38px;color:var(--text)}
+.stepper output{min-width:32px}
+.reihe{margin:4px 0}
+.aktion{position:sticky;bottom:0;z-index:2;background:#f2f4f7;border-top:1px solid #e1e5eb;margin:6px -14px 0;
+  padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.aktion .knopf.breit{margin-top:8px}
+.aktion .knopf.breit:first-child{margin-top:0}
+.aktion .knopf[hidden]+.knopf.breit{margin-top:0}
+@media (max-width:860px){ .panel{max-height:46vh} .pkopf{padding:10px 2px 8px} .pkopf h1{font-size:18px} }
+@media (max-width:480px){ .tab b{display:inline-block} .tab{padding:6px 7px} .tab.an b{margin-right:4px} .tab:not(.an) .tname{display:none} }
 </style>
 
 <div id="app">
@@ -157,12 +224,12 @@ table.werte td.leer{background:#fafafa}
     <span>Stroboskop-Labor</span>
   </div>
   <nav class="schritte" id="tabs">
-    <button class="tab an" data-s="1"><b>1</b>Aufnahme</button>
-    <button class="tab gesperrt" data-s="2"><b>2</b>Maßstab</button>
-    <button class="tab gesperrt" data-s="3"><b>3</b>Verfolgen</button>
-    <button class="tab gesperrt" data-s="4"><b>4</b>Stroboskop</button>
-    <button class="tab gesperrt" data-s="5"><b>5</b>Diagramme</button>
-    <button class="tab gesperrt" data-s="6"><b>6</b>Tabelle</button>
+    <button class="tab an" data-s="1"><b>1</b><span class="tname">Aufnahme</span></button>
+    <button class="tab zu" data-s="2"><b>2</b><span class="tname">Maßstab</span></button>
+    <button class="tab zu" data-s="3"><b>3</b><span class="tname">Verfolgen</span></button>
+    <button class="tab zu" data-s="4"><b>4</b><span class="tname">Stroboskop</span></button>
+    <button class="tab zu" data-s="5"><b>5</b><span class="tname">Diagramme</span></button>
+    <button class="tab zu" data-s="6"><b>6</b><span class="tname">Tabelle</span></button>
   </nav>
 </header>
 
@@ -204,108 +271,147 @@ table.werte td.leer{background:#fafafa}
   <aside class="panel" id="panel">
 
     <div class="pteil" data-s="1">
-      <h2>Video</h2>
-      <div class="reihe">
-        <label class="knopf haupt"><input type="file" accept="video/*" capture="environment" id="fAufnahme">
-          <svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>Aufnehmen</label>
-        <label class="knopf"><input type="file" accept="video/*" id="fWahl">
-          <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3 5h18v14H3zM5 7v10h14V7zM6 16l3.5-5 2.5 3 2.5-3.5L18 16zM8 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>Auswählen</label>
-      </div>
-      <div class="reihe eins"><button class="knopf" id="bDemo">Beispiel laden: schiefer Wurf</button></div>
-      <div class="info" id="vidInfo"></div>
+      <div class="pkopf"><h1>Aufnahme</h1><button class="hilfeKnopf" aria-label="Hilfe ein- oder ausblenden">?</button></div>
+      <div class="hilfe">Nimm ein Video auf oder wähle eines aus. Spule dann mit dem Regler unter dem Video an Anfang und Ende der Bewegung und tippe jeweils auf „Start hier“ und „Ende hier“.
+        <ul>
+          <li>Gerät fest hinstellen, seitlich zur Bewegung filmen.</li>
+          <li>Einen Meterstab in die Ebene der Bewegung legen.</li>
+          <li>Viel Licht oder Zeitlupe gegen verwischte Bilder. Bei Zeitlupe die echte Bildrate eintragen.</li>
+          <li>„Verwackeln ausgleichen“ hilft beim Filmen aus der Hand, wenn der Hintergrund etwas Struktur hat.</li>
+        </ul></div>
 
-      <h2>Bildrate</h2>
-      <div class="feld"><label for="iFps">Bildrate des Videos</label><input type="number" id="iFps" min="1" max="1000" step="1" value="30"><span class="einheit">Bilder pro s</span></div>
-      <div class="klein" id="fpsHinweis"></div>
-      <label class="schalter"><input type="checkbox" id="cZeitlupe">Zeitlupenvideo</label>
-      <div class="feld" id="zlFeld" hidden><label for="iFpsEcht">Echte Aufnahme-Bildrate</label><input type="number" id="iFpsEcht" min="1" max="2000" step="1" value="240"><span class="einheit">Bilder pro s</span></div>
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>Video</h2>
+        <div class="reihe">
+          <label class="knopf haupt"><input type="file" accept="video/*" capture="environment" id="fAufnahme">Aufnehmen</label>
+          <label class="knopf"><input type="file" accept="video/*" id="fWahl">Auswählen</label>
+        </div>
+        <button class="textknopf" id="bDemo">Beispiel laden: schiefer Wurf</button>
+        <div class="info" id="vidInfo"></div>
+      </section>
 
-      <h2>Ausschnitt</h2>
-      <p class="klein">Spule mit dem Regler unter dem Video an den Anfang und das Ende der Bewegung.</p>
-      <div class="reihe"><button class="knopf" id="bStart">Start hier</button><button class="knopf" id="bEnde">Ende hier</button></div>
-      <div class="info" id="bereichInfo"></div>
-      <div class="feld"><label>Jedes wievielte Videobild nutzen?</label>
-        <span class="stepper"><button id="nMinus" aria-label="weniger">−</button><output id="nWert">2</output><button id="nPlus" aria-label="mehr">+</button></span></div>
-      <div class="info" id="dtInfo"></div>
-      <label class="schalter"><input type="checkbox" id="cStabil" checked>Verwackeln ausgleichen</label>
-      <p class="klein">Gleicht kleine Bewegungen der Kamera aus, z. B. beim Filmen aus der Hand. Der Hintergrund braucht dafür etwas Struktur.</p>
-      <button class="knopf haupt breit" id="bEinlesen" disabled>Bilder einlesen</button>
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 9.4 3.3 2-1 1.6L11 13V7h2z"/></svg>Bildrate</h2>
+        <div class="zeile"><span class="etikett">Video</span>
+          <span class="eingabe"><input type="number" id="iFps" min="1" max="1000" step="1" value="30"><i>Bilder/s</i></span></div>
+        <div class="abzeichen" id="fpsHinweis"></div>
+        <label class="schalter"><span>Zeitlupenvideo</span><input type="checkbox" id="cZeitlupe"></label>
+        <div class="zeile" id="zlFeld" hidden><span class="etikett">Echte Bildrate</span>
+          <span class="eingabe"><input type="number" id="iFpsEcht" min="1" max="2000" step="1" value="240"><i>Bilder/s</i></span></div>
+      </section>
 
-      <details class="tipps"><summary>So gelingt die Aufnahme</summary><ul>
-        <li>Gerät fest hinstellen (Stativ oder Bücherstapel). Die Kamera darf sich nicht bewegen.</li>
-        <li>Seitlich und senkrecht zur Bewegung filmen, damit die Bewegung in der Bildebene liegt.</li>
-        <li>Einen Gegenstand mit bekannter Länge in die Ebene der Bewegung legen, z. B. einen Meterstab.</li>
-        <li>Ruhiger, einfarbiger Hintergrund und ein farbiges Objekt machen die Verfolgung sicher.</li>
-        <li>Viel Licht verhindert verwischte Bilder. Für schnelle Bewegungen die Zeitlupe nutzen und hier die echte Bildrate eintragen.</li>
-      </ul></details>
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><path d="M4 5h2v14H4zm14 0h2v14h-2zM8 11h8v2H8z"/></svg>Ausschnitt</h2>
+        <div class="reihe"><button class="knopf" id="bStart">Start hier</button><button class="knopf" id="bEnde">Ende hier</button></div>
+        <div class="info" id="bereichInfo"></div>
+        <div class="zeile"><span class="etikett">Jedes wievielte Bild</span>
+          <span class="stepper"><button id="nMinus" aria-label="weniger">−</button><output id="nWert">2</output><button id="nPlus" aria-label="mehr">+</button></span></div>
+        <div class="info" id="dtInfo"></div>
+        <label class="schalter"><span>Verwackeln ausgleichen</span><input type="checkbox" id="cStabil" checked></label>
+      </section>
+
+      <div class="aktion"><button class="knopf haupt breit" id="bEinlesen" disabled>Bilder einlesen</button></div>
     </div>
 
     <div class="pteil" data-s="2" hidden>
-      <h2>Maßstab</h2>
-      <p class="klein">Ziehe die Enden der roten Strecke an die Enden eines Gegenstands mit bekannter Länge.</p>
-      <div class="feld"><label for="iLaenge">Länge der roten Strecke</label><input type="text" inputmode="decimal" id="iLaenge" value="1,00"><span class="einheit">m</span></div>
-      <h2>Koordinatensystem</h2>
-      <p class="klein">Ziehe den Ursprung an den Startpunkt der Bewegung. Am Ende der x-Achse kannst du das System drehen, z. B. entlang einer schiefen Ebene.</p>
-      <div class="reihe"><button class="knopf" id="bWaagerecht">x-Achse waagerecht</button><button class="knopf" id="bAchsenStd">Zurücksetzen</button></div>
-      <div class="info" id="kalInfo"></div>
-      <button class="knopf haupt breit" id="bWeiter2">Weiter zum Verfolgen</button>
+      <div class="pkopf"><h1>Maßstab</h1><button class="hilfeKnopf" aria-label="Hilfe ein- oder ausblenden">?</button></div>
+      <div class="hilfe">Ziehe die Enden der roten Strecke an die Enden eines Gegenstands mit bekannter Länge. Ziehe den Ursprung an den Startpunkt der Bewegung. Am Ende der x-Achse kannst du das Koordinatensystem drehen, z. B. entlang einer schiefen Ebene.</div>
+
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><path d="M3 9h18v6H3zm3 0v3m3-3v2m3-2v3m3-3v2m3-2v3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Rote Strecke</h2>
+        <div class="zeile"><span class="etikett">Länge</span>
+          <span class="eingabe"><input type="text" inputmode="decimal" id="iLaenge" value="1,00"><i>m</i></span></div>
+      </section>
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><path d="M5 3v16h16" fill="none" stroke="currentColor" stroke-width="2"/></svg>Koordinatensystem</h2>
+        <div class="reihe"><button class="knopf" id="bWaagerecht">Waagerecht</button><button class="knopf" id="bAchsenStd">Zurücksetzen</button></div>
+        <div class="info" id="kalInfo"></div>
+      </section>
+
+      <div class="aktion"><button class="knopf haupt breit" id="bWeiter2">Weiter zum Verfolgen</button></div>
     </div>
 
     <div class="pteil" data-s="3" hidden>
-      <h2>Verfahren</h2>
-      <div class="segment" id="segModus"><button data-m="muster" class="an">Muster</button><button data-m="farbe">Farbe</button><button data-m="hand">Von Hand</button></div>
-      <p class="klein" id="modusText"></p>
-      <div class="feld"><label for="rGroesse">Größe des Objekts</label><input type="range" id="rGroesse" min="4" max="40" value="12"></div>
-      <div class="feld" id="tolFeld" hidden><label for="rTol">Farbtoleranz</label><input type="range" id="rTol" min="15" max="150" value="60"><span class="farbprobe" id="farbprobe"></span></div>
-      <button class="knopf haupt breit" id="bVerfolgen">Verfolgen ab diesem Bild</button>
-      <div class="reihe"><button class="knopf" id="bPunktWeg">Punkt löschen</button><button class="knopf" id="bAllesWeg">Alle löschen</button></div>
-      <div class="info" id="trackInfo"></div>
-      <p class="klein">Falsch erkannte Punkte korrigierst du, indem du zum Bild springst und auf das Objekt tippst. Beim Antippen erscheint eine Lupe.</p>
-      <button class="knopf dunkel breit" id="bWeiter3">Weiter zum Stroboskopbild</button>
+      <div class="pkopf"><h1>Verfolgen</h1><button class="hilfeKnopf" aria-label="Hilfe ein- oder ausblenden">?</button></div>
+      <div class="hilfe"><span id="modusText"></span> Falsch erkannte Punkte korrigierst du, indem du zum Bild springst und auf das Objekt tippst. Beim Antippen erscheint eine Lupe.</div>
+
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5"/></svg>Verfahren</h2>
+        <div class="segment" id="segModus"><button data-m="muster" class="an">Muster</button><button data-m="farbe">Farbe</button><button data-m="hand">Von Hand</button></div>
+        <div class="zeile"><span class="etikett">Objektgröße</span><input type="range" id="rGroesse" min="4" max="40" value="12"></div>
+        <div class="zeile" id="tolFeld" hidden><span class="etikett">Farbtoleranz</span><input type="range" id="rTol" min="15" max="150" value="60"><span class="farbprobe" id="farbprobe"></span></div>
+      </section>
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><path d="M4 18 9 9l4 5 3-4 4 8z"/></svg>Messpunkte</h2>
+        <div class="info" id="trackInfo"></div>
+        <div class="reihe"><button class="knopf" id="bPunktWeg">Punkt löschen</button><button class="knopf" id="bAllesWeg">Alle löschen</button></div>
+      </section>
+
+      <div class="aktion">
+        <button class="knopf haupt breit" id="bVerfolgen">Verfolgen ab diesem Bild</button>
+        <button class="knopf dunkel breit" id="bWeiter3">Weiter zum Stroboskopbild</button>
+      </div>
     </div>
 
     <div class="pteil" data-s="4" hidden>
-      <h2>Stroboskopbild</h2>
-      <div class="feld"><label for="sStrobe">Darstellung</label><select id="sStrobe">
-        <option value="aus">Objekt ausschneiden</option><option value="diff">Unterschied zum Hintergrund</option>
-        <option value="hell">helles Objekt</option><option value="dunkel">dunkles Objekt</option></select></div>
-      <div class="feld"><label for="sHinter">Hintergrund</label><select id="sHinter">
-        <option value="median">ohne Objekt (aus allen Bildern)</option><option value="erstes">erstes Bild</option><option value="letztes">letztes Bild</option></select></div>
-      <div class="feld" id="feldRadius"><label for="rRadius">Größe des Ausschnitts</label><input type="range" id="rRadius" min="4" max="60" value="15"></div>
-      <label class="schalter" id="feldNur"><input type="checkbox" id="cNurObjekt" checked>nur rund um das verfolgte Objekt</label>
-      <div class="feld" id="feldSchwelle"><label for="rSchwelle">Schwelle</label><input type="range" id="rSchwelle" min="10" max="160" value="55"></div>
-      <p class="klein" id="strobeTipp"></p>
-      <div class="feld"><label>Jedes wievielte Bild zeigen?</label>
-        <span class="stepper"><button id="kMinus" aria-label="weniger">−</button><output id="kWert">1</output><button id="kPlus" aria-label="mehr">+</button></span></div>
-      <div class="info" id="strobeInfo"></div>
-      <h2>Einblendungen</h2>
-      <label class="schalter"><input type="checkbox" id="cPunkte" checked>Messpunkte</label>
-      <label class="schalter"><input type="checkbox" id="cNummern">Nummern</label>
-      <label class="schalter"><input type="checkbox" id="cBahn">Bahnlinie</label>
-      <label class="schalter"><input type="checkbox" id="cAchsen">Koordinatensystem</label>
-      <label class="schalter"><input type="checkbox" id="cMassstab">Maßstab</label>
-      <label class="schalter"><input type="checkbox" id="cZeit" checked>Zeitabstand</label>
-      <button class="knopf haupt breit" id="bStrobeSichern">Bild sichern</button>
+      <div class="pkopf"><h1>Stroboskop</h1><button class="hilfeKnopf" aria-label="Hilfe ein- oder ausblenden">?</button></div>
+      <div class="hilfe" id="strobeTipp"></div>
+
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><circle cx="5" cy="17" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="15" cy="7" r="2"/><circle cx="20" cy="9" r="2"/></svg>Bild</h2>
+        <div class="zeile"><span class="etikett">Darstellung</span><select id="sStrobe">
+          <option value="aus">Objekt ausschneiden</option><option value="diff">Unterschied</option>
+          <option value="hell">helles Objekt</option><option value="dunkel">dunkles Objekt</option></select></div>
+        <div class="zeile"><span class="etikett">Hintergrund</span><select id="sHinter">
+          <option value="median">ohne Objekt</option><option value="erstes">erstes Bild</option><option value="letztes">letztes Bild</option></select></div>
+        <div class="zeile" id="feldRadius"><span class="etikett">Ausschnitt</span><input type="range" id="rRadius" min="4" max="60" value="15"></div>
+        <label class="schalter" id="feldNur"><span>Nur rund um das Objekt</span><input type="checkbox" id="cNurObjekt" checked></label>
+        <div class="zeile" id="feldSchwelle"><span class="etikett">Schwelle</span><input type="range" id="rSchwelle" min="10" max="160" value="55"></div>
+        <div class="zeile"><span class="etikett">Jedes wievielte Bild</span>
+          <span class="stepper"><button id="kMinus" aria-label="weniger">−</button><output id="kWert">1</output><button id="kPlus" aria-label="mehr">+</button></span></div>
+        <div class="info" id="strobeInfo"></div>
+      </section>
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm0 6h12v2H3zm0 6h15v2H3z"/></svg>Einblendungen</h2>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" id="cPunkte" checked><span>Messpunkte</span></label>
+          <label class="chip"><input type="checkbox" id="cNummern"><span>Nummern</span></label>
+          <label class="chip"><input type="checkbox" id="cBahn"><span>Bahnlinie</span></label>
+          <label class="chip"><input type="checkbox" id="cAchsen"><span>Achsen</span></label>
+          <label class="chip"><input type="checkbox" id="cMassstab"><span>Maßstab</span></label>
+          <label class="chip"><input type="checkbox" id="cZeit" checked><span>Zeitabstand</span></label>
+        </div>
+      </section>
+
+      <div class="aktion"><button class="knopf haupt breit" id="bStrobeSichern">Bild sichern</button></div>
     </div>
 
     <div class="pteil" data-s="5" hidden>
-      <h2>Größe</h2>
-      <div class="segment" id="segGroesse"><button data-g="x" class="an">x-Richtung</button><button data-g="y">y-Richtung</button><button data-g="bahn">Bahn</button></div>
-      <p class="klein" id="groesseText"></p>
-      <h2>Glättung</h2>
-      <div class="segment" id="segGlatt"><button data-n="1" class="an">aus</button><button data-n="3">über 3</button><button data-n="5">über 5</button></div>
-      <p class="klein">Mittelt jeden Ort mit seinen Nachbarn. Das beruhigt vor allem das t-a-Diagramm.</p>
-      <h2>Werkzeug</h2>
-      <div class="segment" id="segWerkzeug"><button data-w="ablesen" class="an">Ablesen</button><button data-w="tangente">Tangente</button></div>
-      <p class="klein" id="werkzeugText">Tippe in ein Diagramm, um den nächsten Messpunkt abzulesen.</p>
-      <div class="info" id="ablesen"></div>
+      <div class="pkopf"><h1>Diagramme</h1><button class="hilfeKnopf" aria-label="Hilfe ein- oder ausblenden">?</button></div>
+      <div class="hilfe"><span id="groesseText"></span> Die Glättung mittelt jeden Ort mit seinen Nachbarn und beruhigt vor allem das t-a-Diagramm. <span id="werkzeugText"></span></div>
+
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><path d="M4 4v16h16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 16c4-1 6-6 12-9" fill="none" stroke="currentColor" stroke-width="2"/></svg>Größe</h2>
+        <div class="segment" id="segGroesse"><button data-g="x" class="an">x-Richtung</button><button data-g="y">y-Richtung</button><button data-g="bahn">Bahn</button></div>
+      </section>
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><path d="M3 14c3-6 6 2 9-4s6 2 9-2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Glättung</h2>
+        <div class="segment" id="segGlatt"><button data-n="1" class="an">aus</button><button data-n="3">über 3</button><button data-n="5">über 5</button></div>
+      </section>
+      <section class="karte">
+        <h2><svg viewBox="0 0 24 24"><path d="M3 19 21 5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 15h7v-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2"/></svg>Werkzeug</h2>
+        <div class="segment" id="segWerkzeug"><button data-w="ablesen" class="an">Ablesen</button><button data-w="tangente">Tangente</button></div>
+        <div class="info" id="ablesen"></div>
+      </section>
     </div>
 
     <div class="pteil" data-s="6" hidden>
-      <h2>Messwerte</h2>
-      <p class="klein">Die Tabelle nutzt die Glättung aus den Diagrammen. Geschwindigkeit und Beschleunigung entstehen aus den Nachbarpunkten, deshalb fehlen sie am Rand.</p>
-      <button class="knopf haupt breit" id="bCsv">Als Tabelle sichern (CSV)</button>
-      <button class="knopf breit" id="bKopieren">Kopieren für Excel</button>
+      <div class="pkopf"><h1>Tabelle</h1><button class="hilfeKnopf" aria-label="Hilfe ein- oder ausblenden">?</button></div>
+      <div class="hilfe">Die Tabelle nutzt die Glättung aus den Diagrammen. Geschwindigkeit und Beschleunigung entstehen aus den Nachbarpunkten, deshalb fehlen sie am Rand.</div>
+      <div class="aktion">
+        <button class="knopf haupt breit" id="bCsv">Als Tabelle sichern (CSV)</button>
+        <button class="knopf breit" id="bKopieren">Kopieren für Excel</button>
+      </div>
     </div>
   </aside>
 </main>
@@ -552,8 +658,9 @@ var aktuelleURL = null;
 function neueQuelle(fpsErkannt) {
   S.bilder = []; S.pts = []; S.cal = null; S.cur = 0; S.farbe = null;
   strobeCache = null; bgCache = null;
-  if (fpsErkannt) { S.fps = fpsErkannt; $('fpsHinweis').textContent = 'Erkannt: ' + fest(fpsErkannt, fpsErkannt % 1 ? 2 : 0) + ' Bilder pro s. Bei Bedarf ändern.'; }
-  else { $('fpsHinweis').textContent = 'Die Bildrate ließ sich nicht erkennen. Trage sie bitte ein (meist 30 oder 60).'; }
+  var fh = $('fpsHinweis');
+  if (fpsErkannt) { S.fps = fpsErkannt; fh.textContent = 'automatisch erkannt'; fh.classList.remove('warn'); }
+  else { fh.textContent = 'nicht erkannt, bitte prüfen (meist 30 oder 60)'; fh.classList.add('warn'); }
   $('iFps').value = String(S.fps).replace('.', ',');
   if (Q.typ === 'demo') { S.zeitlupe = false; $('cZeitlupe').checked = false; $('zlFeld').hidden = true; }
   setzeFpsEcht();
@@ -784,14 +891,24 @@ function erlaubt(s) {
   return anzahlPunkte() >= 3;
 }
 function sperreTabs() {
-  tabs().forEach(function (t) { t.classList.toggle('gesperrt', !erlaubt(Number(t.getAttribute('data-s')))); });
+  tabs().forEach(function (t) { t.classList.toggle('zu', !erlaubt(Number(t.getAttribute('data-s')))); });
 }
 tabs().forEach(function (t) {
   tap(t, function () {
     var s = Number(t.getAttribute('data-s'));
     if (erlaubt(s)) zeigeSchritt(s);
+    else toast(s <= 4 ? 'Lade zuerst ein Video und tippe auf „Bilder einlesen“.' : 'Verfolge zuerst das Objekt in Schritt 3.');
   });
 });
+/* Hilfe: Erklärtexte nur auf Wunsch zeigen */
+var hilfeAn = false;
+try { hilfeAn = localStorage.getItem('strobo-hilfe') === '1'; } catch (e) { hilfeAn = false; }
+function hilfeSetzen(an) {
+  hilfeAn = an; $('panel').classList.toggle('hilfe-an', an);
+  try { localStorage.setItem('strobo-hilfe', an ? '1' : '0'); } catch (e) {}
+}
+Array.prototype.forEach.call(document.querySelectorAll('.hilfeKnopf'), function (b) { tap(b, function () { hilfeSetzen(!hilfeAn); }); });
+hilfeSetzen(hilfeAn);
 function zeigeSchritt(s) {
   if (!erlaubt(s)) return;
   stopWiedergabe();
